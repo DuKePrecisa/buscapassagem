@@ -643,11 +643,16 @@
     // URL do Cloudflare Worker quando você publicar o backend de passagens
     const BUS_WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
 
-    // Base de cidades com slugs padronizados para deep links
-    const CIDADES = [
+    // Lista inicial instantânea enquanto carrega a base completa do IBGE
+    let CIDADES = [
       { nome: "São Luís, MA", slug: "sao-luis-ma" },
-      { nome: "Teresina, PI", slug: "teresina-pi" },
+      { nome: "Miranda do Norte, MA", slug: "miranda-do-norte-ma" },
+      { nome: "Bacabal, MA", slug: "bacabal-ma" },
+      { nome: "Santa Inês, MA", slug: "santa-ines-ma" },
       { nome: "Imperatriz, MA", slug: "imperatriz-ma" },
+      { nome: "Caxias, MA", slug: "caxias-ma" },
+      { nome: "Teresina, PI", slug: "teresina-pi" },
+      { nome: "Parnaíba, PI", slug: "parnaiba-pi" },
       { nome: "Fortaleza, CE", slug: "fortaleza-ce" },
       { nome: "Recife, PE", slug: "recife-pe" },
       { nome: "Salvador, BA", slug: "salvador-ba" },
@@ -659,6 +664,86 @@
       { nome: "Brasília, DF", slug: "brasilia-df" },
       { nome: "Goiânia, GO", slug: "goiania-go" }
     ];
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function toSlug(cityLabel) {
+      const found = CIDADES.find(c => c.nome.toLowerCase() === cityLabel.trim().toLowerCase());
+      if (found) return found.slug;
+      return normalizeText(cityLabel)
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-|-$/g, "");
+    }
+
+    // Carrega todos os 5.570 municípios do IBGE e salva no cache local por 30 dias
+    (async function loadAllBrazilianCities() {
+      const CACHE_KEY = "bp_ibge_municipios_v1";
+      try {
+        const cached = localStorage.getItem(CACHE_KEY);
+        if (cached) {
+          const parsed = JSON.parse(cached);
+          if (Array.isArray(parsed) && parsed.length > 5000) {
+            CIDADES = parsed;
+            return;
+          }
+        }
+        const res = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome");
+        if (!res.ok) return;
+        const data = await res.json();
+        const listaCompleta = data.map(m => {
+          const uf = m?.microrregiao?.mesorregiao?.UF?.sigla || m?.["regiao-imediata"]?.["regiao-intermediaria"]?.UF?.sigla || "";
+          const label = uf ? `${m.nome}, ${uf}` : m.nome;
+          return {
+            nome: label,
+            busca: normalizeText(label),
+            slug: normalizeText(label).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+          };
+        });
+        if (listaCompleta.length > 5000) {
+          CIDADES = listaCompleta;
+          localStorage.setItem(CACHE_KEY, JSON.stringify(listaCompleta));
+        }
+      } catch (e) {
+        console.warn("Usando lista reduzida de cidades:", e);
+      }
+    })();
+
+    function filterCities(type) {
+      const input = document.getElementById(type === 'origin' ? 'originInput' : 'destInput');
+      const box = document.getElementById(type === 'origin' ? 'originAc' : 'destAc');
+      const q = normalizeText(input.value).trim();
+
+      if (q.length < 2) {
+        box.classList.remove('open');
+        return;
+      }
+
+      // Prioriza cidades que começam com o texto digitado e limita a 12 sugestões para manter rapidez
+      const starts = [];
+      const contains = [];
+      for (const c of CIDADES) {
+        const alvo = c.busca || normalizeText(c.nome);
+        if (alvo.startsWith(q)) starts.push(c);
+        else if (alvo.includes(q)) contains.push(c);
+        if (starts.length >= 12) break;
+      }
+      const matches = [...starts, ...contains].slice(0, 12);
+
+      if (!matches.length) {
+        box.classList.remove('open');
+        return;
+      }
+
+      box.innerHTML = matches.map(c =>
+        `<div class="ac-item" onclick="selectCity('${type}', '${c.nome.replace(/'/g, "\\'")}')"><span>${c.nome}</span><small style="color:var(--muted);">Rodoviária</small></div>`
+      ).join('');
+      box.classList.add('open');
+    }
 
     // Tema Claro / Escuro sincronizado com localStorage
     function applyTheme(theme) {
@@ -695,20 +780,6 @@
       return cityLabel.toLowerCase()
         .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
         .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-    }
-
-    function filterCities(type) {
-      const input = document.getElementById(type === 'origin' ? 'originInput' : 'destInput');
-      const box = document.getElementById(type === 'origin' ? 'originAc' : 'destAc');
-      const q = input.value.toLowerCase().trim();
-
-      const matches = CIDADES.filter(c => c.nome.toLowerCase().includes(q));
-      if (!matches.length) { box.classList.remove('open'); return; }
-
-      box.innerHTML = matches.map(c =>
-        `<div class="ac-item" onclick="selectCity('${type}', '${c.nome}')"><span>${c.nome}</span><small style="color:var(--muted);">Rodoviária</small></div>`
-      ).join('');
-      box.classList.add('open');
     }
 
     function selectCity(type, nome) {
