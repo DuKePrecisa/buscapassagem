@@ -26,6 +26,8 @@
       --emerald: #059669;
       --emerald-bright: #10b981;
       --emerald-bg: #ecfdf5;
+      --purple: #7c3aed;
+      --purple-dark: #6d28d9;
       --amber: #d97706;
       --bg: #f4f7fb;
       --surface: #ffffff;
@@ -110,6 +112,20 @@
     }
     .brand span.highlight { color: var(--emerald-bright); }
     .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn-store-header {
+      background: var(--purple);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+    .btn-store-header:hover { background: var(--purple-dark); }
 
     .btn-theme {
       background: rgba(255,255,255,0.12);
@@ -325,7 +341,7 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      margin-bottom: 30px;
+      margin-bottom: 26px;
     }
     .trip-card {
       background: var(--surface);
@@ -402,6 +418,46 @@
       display: inline-block;
     }
     .btn-buy:hover { background: #047857; }
+
+    /* Banner Destaque Loja Parceira DuKêPrecisa */
+    .store-promo {
+      background: linear-gradient(135deg, rgba(124, 58, 237, 0.12) 0%, rgba(59, 130, 246, 0.1) 100%);
+      border: 1px solid rgba(124, 58, 237, 0.35);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin: 24px 0;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .store-promo-info h3 {
+      font-size: 1.1rem;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .store-promo-info p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      max-width: 680px;
+    }
+    .btn-store-cta {
+      background: var(--purple);
+      color: #fff;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+    .btn-store-cta:hover { background: var(--purple-dark); }
 
     /* Seção Editorial SEO */
     .editorial-box {
@@ -484,6 +540,7 @@
         <a href="https://calculatudobox.dukeprecisa.com.br">CalculaTudoBox</a>
         <a href="https://invescalc.dukeprecisa.com.br">InvesCalc</a>
         <a href="https://buscafarma.dukeprecisa.com.br">BuscaFarma</a>
+        <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener">Loja Parceira</a>
       </div>
       <div class="status-pill">
         <span class="status-dot"></span>
@@ -507,6 +564,7 @@
       </a>
 
       <div class="header-actions">
+        <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" class="btn-store-header">🛍️ Loja Parceira</a>
         <button type="button" class="btn-theme" id="themeToggleBtn" onclick="toggleTheme()">🌙 Tema Escuro</button>
       </div>
     </div>
@@ -579,11 +637,20 @@
 
     <div class="results-meta">
       <span id="resultsSummary">Carregando opções de viagem...</span>
-      <span>Redirecionamento direto para escolha de poltrona</span>
+      <span>Redirecionamento direto ordenado pelo menor preço</span>
     </div>
 
-    <!-- Lista de Horários -->
+    <!-- Lista de Horários + Viações Oficiais -->
     <div class="trip-list" id="tripList"></div>
+
+    <!-- Destaque da Loja Parceira DuKêPrecisa -->
+    <section class="store-promo" aria-label="Loja Parceira DuKêPrecisa">
+      <div class="store-promo-info">
+        <h3>🛍️ Vai viajar? Confira ofertas na Loja Parceira DuKêPrecisa</h3>
+        <p>Seleção especial de acessórios para viagem, mochilas, eletrônicos, utilidades e cursos online com links diretos para lojas oficiais.</p>
+      </div>
+      <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener" class="btn-store-cta">Visitar Loja Parceira ↗</a>
+    </section>
 
     <!-- Banner AdSense Inferior -->
     <div class="ad-container" aria-label="Publicidade">
@@ -594,8 +661,8 @@
     <!-- Conteúdo Editorial SEO -->
     <section class="editorial-box">
       <h2>Como funciona a comparação no BuscaPassagem?</h2>
-      <p>O <strong>BuscaPassagem</strong> reúne ofertas das principais plataformas de passagens rodoviárias do Brasil (como Quero Passagem, ClickBus, Buson e FlixBus), permitindo comparar horários de embarque, tempo de percurso e tipo de poltrona em uma única tela.</p>
-      <p>Não cobramos nenhuma taxa adicional sobre o valor da passagem: ao clicar em <strong>"Escolher Poltrona"</strong>, você é redirecionado diretamente para o ambiente seguro do parceiro selecionado para concluir a emissão do seu bilhete.</p>
+      <p>O <strong>BuscaPassagem</strong> reúne ofertas das principais plataformas de passagens rodoviárias do Brasil (como Quero Passagem, ClickBus, Buson e DeÔnibus) e atalhos para viações oficiais, permitindo comparar horários de embarque, tempo de percurso e tipo de poltrona em uma única tela.</p>
+      <p>Não cobramos nenhuma taxa adicional sobre o valor da passagem: ao clicar em <strong>"Ver horários e preços"</strong>, você é redirecionado diretamente para o ambiente seguro do parceiro selecionado com o trecho e a data já preenchidos.</p>
     </section>
   </main>
 
@@ -624,6 +691,7 @@
             <a href="https://buscafarma.dukeprecisa.com.br">BuscaFarma</a>
             <a href="https://invescalc.dukeprecisa.com.br">InvesCalc</a>
             <a href="https://calculatudobox.dukeprecisa.com.br">CalculaTudoBox</a>
+            <a href="https://sites.google.com/view/dukeprecisa" target="_blank" rel="noopener">Loja Parceira</a>
           </div>
         </div>
       </div>
@@ -640,10 +708,10 @@
   <script>
     document.getElementById('yearSpan').textContent = new Date().getFullYear();
 
-    // URL do Cloudflare Worker quando você publicar o backend de passagens
-    const BUS_WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
+    // URL do Cloudflare Worker
+    const BUS_WORKER_URL = ""; // Ex: "https://buscapassagem-api.apss1975.workers.dev"
 
-    // Lista inicial instantânea enquanto carrega a base completa do IBGE
+    // Lista inicial instantânea enquanto carrega os 5.570 municípios do IBGE
     let CIDADES = [
       { nome: "São Luís, MA", slug: "sao-luis-ma" },
       { nome: "Miranda do Norte, MA", slug: "miranda-do-norte-ma" },
@@ -665,6 +733,35 @@
       { nome: "Goiânia, GO", slug: "goiania-go" }
     ];
 
+    // Tema Claro / Escuro sincronizado com localStorage
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('dp_theme', theme);
+      const btn = document.getElementById('themeToggleBtn');
+      btn.textContent = theme === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Escuro';
+    }
+
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      applyTheme(current === 'light' ? 'dark' : 'light');
+    }
+
+    (function initTheme() {
+      const saved = localStorage.getItem('dp_theme');
+      if (saved === 'dark' || saved === 'light') {
+        applyTheme(saved);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        applyTheme('dark');
+      }
+    })();
+
+    // Data padrão: amanhã
+    (function initDate() {
+      const d = new Date();
+      d.setDate(d.getDate() + 1);
+      document.getElementById('dateInput').value = d.toISOString().split('T')[0];
+    })();
+
     function normalizeText(str) {
       return String(str || "")
         .toLowerCase()
@@ -680,7 +777,7 @@
         .replace(/^-|-$/g, "");
     }
 
-    // Carrega todos os 5.570 municípios do IBGE e salva no cache local por 30 dias
+    // Carrega todos os 5.570 municípios do IBGE e salva no cache local
     (async function loadAllBrazilianCities() {
       const CACHE_KEY = "bp_ibge_municipios_v1";
       try {
@@ -723,7 +820,6 @@
         return;
       }
 
-      // Prioriza cidades que começam com o texto digitado e limita a 12 sugestões para manter rapidez
       const starts = [];
       const contains = [];
       for (const c of CIDADES) {
@@ -743,43 +839,6 @@
         `<div class="ac-item" onclick="selectCity('${type}', '${c.nome.replace(/'/g, "\\'")}')"><span>${c.nome}</span><small style="color:var(--muted);">Rodoviária</small></div>`
       ).join('');
       box.classList.add('open');
-    }
-
-    // Tema Claro / Escuro sincronizado com localStorage
-    function applyTheme(theme) {
-      document.documentElement.setAttribute('data-theme', theme);
-      localStorage.setItem('dp_theme', theme);
-      const btn = document.getElementById('themeToggleBtn');
-      btn.textContent = theme === 'dark' ? '☀️ Tema Claro' : '🌙 Tema Escuro';
-    }
-
-    function toggleTheme() {
-      const current = document.documentElement.getAttribute('data-theme') || 'light';
-      applyTheme(current === 'light' ? 'dark' : 'light');
-    }
-
-    (function initTheme() {
-      const saved = localStorage.getItem('dp_theme');
-      if (saved === 'dark' || saved === 'light') {
-        applyTheme(saved);
-      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-        applyTheme('dark');
-      }
-    })();
-
-    // Data padrão: amanhã
-    (function initDate() {
-      const d = new Date();
-      d.setDate(d.getDate() + 1);
-      document.getElementById('dateInput').value = d.toISOString().split('T')[0];
-    })();
-
-    function toSlug(cityLabel) {
-      const found = CIDADES.find(c => c.nome.toLowerCase() === cityLabel.trim().toLowerCase());
-      if (found) return found.slug;
-      return cityLabel.toLowerCase()
-        .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
 
     function selectCity(type, nome) {
@@ -818,13 +877,27 @@
       renderTrips();
     }
 
-    function buildPartnerLinks(origSlug, destSlug, dateStr) {
+    function formatDateBR(iso, sep = "-") {
+      const p = String(iso || "").split("-");
+      return p.length === 3 ? `${p[2]}${sep}${p[1]}${sep}${p[0]}` : iso;
+    }
+
+    function buildPartnerLinks(origSlug, destSlug, dateIso) {
+      const dataBr = formatDateBR(dateIso, "-");
       return {
-        queroPassagem: `https://queropassagem.com.br/onibus/${origSlug}-para-${destSlug}?data=${dateStr}`,
-        clickBus: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${dateStr}`,
-        buson: `https://www.buson.com.br/passagem-de-onibus/${origSlug}/${destSlug}?ida=${dateStr}`
+        queroPassagem: `https://queropassagem.com.br/onibus/${origSlug}-para-${destSlug}?data=${dataBr}&ordenar=menor-preco`,
+        clickBus: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${dateIso}&sort=price_asc`,
+        buson: `https://www.buson.com.br/passagem-de-onibus/${origSlug}/${destSlug}/${dateIso}?ordem=preco`,
+        deOnibus: `https://deonibus.com/onibus/${origSlug}-para-${destSlug}?data=${dataBr}&sort=price`
       };
     }
+
+    let directCompanies = [
+      { nome: "Expresso Guanabara", regiao: "Norte, Nordeste e Centro-Oeste", url: "https://viajeguanabara.com.br/" },
+      { nome: "Viação Gontijo", regiao: "Nacional (Nordeste, Sudeste e Sul)", url: "https://www.gontijo.com.br/" },
+      { nome: "Viação Cometa", regiao: "Sudeste e Sul", url: "https://www.viacaocometa.com.br/" },
+      { nome: "Viação Águia Branca", regiao: "Sudeste e Bahia", url: "https://www.aguiabranca.com.br/" }
+    ];
 
     async function searchTrips() {
       const orig = document.getElementById('originInput').value.trim() || "São Luís, MA";
@@ -839,20 +912,21 @@
           const data = await res.json();
           if (data && Array.isArray(data.viagens) && data.viagens.length) {
             currentTrips = data.viagens;
+            if (Array.isArray(data.viacoesDiretas)) directCompanies = data.viacoesDiretas;
             renderTrips();
             return;
           }
         } catch (e) {
-          console.warn("Worker offline, usando comparação direta por parceiro:", e);
+          console.warn("Usando links diretos locais:", e);
         }
       }
 
       const links = buildPartnerLinks(origSlug, destSlug, dateStr);
       currentTrips = [
-        { viacao: "Guanabara / Parceiros", classe: "Executivo", saida: "07:30", chegada: "14:45", duracaoMin: 435, preco: 119.90, parceiro: "Quero Passagem", url: links.queroPassagem },
-        { viacao: "Expresso Guanabara", classe: "Semi-Leito", saida: "13:00", chegada: "20:00", duracaoMin: 420, preco: 148.50, parceiro: "ClickBus", url: links.clickBus },
-        { viacao: "Viação Transbrasiliana", classe: "Convencional", saida: "18:30", chegada: "02:10", duracaoMin: 460, preco: 104.90, parceiro: "Buson", url: links.buson },
-        { viacao: "Expresso Guanabara", classe: "Leito", saida: "21:45", chegada: "04:45", duracaoMin: 420, preco: 189.00, parceiro: "Quero Passagem", url: links.queroPassagem }
+        { viacao: "Todas as viações do trecho", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "Quero Passagem", url: links.queroPassagem },
+        { viacao: "Comparador e viações oficiais", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "ClickBus", url: links.clickBus },
+        { viacao: "Passagens rodoviárias online", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "Buson", url: links.buson },
+        { viacao: "Reserva online sem filas", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "DeÔnibus", url: links.deOnibus }
       ];
       renderTrips();
     }
@@ -866,55 +940,78 @@
     function renderTrips() {
       const orig = document.getElementById('originInput').value.trim();
       const dest = document.getElementById('destInput').value.trim();
+      const dateStr = document.getElementById('dateInput').value;
+      const dataBr = formatDateBR(dateStr, "/");
       const sortBy = document.getElementById('sortSelect').value;
 
       let list = [...currentTrips];
       if (seatFilter !== 'todos') {
-        list = list.filter(t => t.classe === seatFilter);
+        list = list.filter(t => t.consultaDireta || t.classe === seatFilter);
       }
 
-      if (sortBy === 'menor-preco') list.sort((a, b) => a.preco - b.preco);
+      if (sortBy === 'menor-preco') list.sort((a, b) => (a.preco || 9999) - (b.preco || 9999));
       if (sortBy === 'mais-cedo') list.sort((a, b) => a.saida.localeCompare(b.saida));
-      if (sortBy === 'menor-duracao') list.sort((a, b) => a.duracaoMin - b.duracaoMin);
+      if (sortBy === 'menor-duracao') list.sort((a, b) => (a.duracaoMin || 9999) - (b.duracaoMin || 9999));
 
       document.getElementById('resultsSummary').textContent =
-        `${list.length} ${list.length === 1 ? 'opção encontrada' : 'opções encontradas'} de ${orig} para ${dest}`;
+        `Trecho: ${orig} → ${dest} • Data: ${dataBr}`;
 
       const container = document.getElementById('tripList');
-      if (!list.length) {
-        container.innerHTML = `<div class="editorial-box"><p>Nenhuma viagem encontrada para a classe selecionada. Clique em <strong>"Todas as Classes"</strong> para ver todos os horários.</p></div>`;
-        return;
-      }
+      const precosReais = list.filter(x => !x.consultaDireta && x.preco > 0).map(x => x.preco);
+      const minPrice = precosReais.length ? Math.min(...precosReais) : null;
 
-      const minPrice = Math.min(...list.map(x => x.preco));
-
-      container.innerHTML = list.map(t => `
+      const cardsHtml = list.map(t => `
         <article class="trip-card">
           <div>
-            <div class="viacao-name">${t.viacao}</div>
+            <div class="viacao-name">${t.parceiro}</div>
             <span class="seat-badge">${t.classe}</span>
-            <div class="partner-tag">Oferta via <strong>${t.parceiro}</strong></div>
+            <div class="partner-tag">${t.viacao}</div>
           </div>
 
           <div class="time-block">
             <div>
-              <div class="time-big">${t.saida}</div>
+              <div class="time-big" style="font-size:${t.consultaDireta ? '1.05rem' : '1.35rem'}">${t.saida}</div>
               <div class="city-small">${orig}</div>
             </div>
-            <div class="duration-line">${formatDuration(t.duracaoMin)}</div>
+            <div class="duration-line">${t.duracaoMin > 0 ? formatDuration(t.duracaoMin) : dataBr}</div>
             <div>
-              <div class="time-big">${t.chegada}</div>
+              <div class="time-big" style="font-size:${t.consultaDireta ? '1.05rem' : '1.35rem'}">${t.chegada}</div>
               <div class="city-small">${dest}</div>
             </div>
           </div>
 
           <div class="price-action">
-            ${t.preco === minPrice ? `<span class="best-tag">MENOR PREÇO</span>` : ''}
-            <div class="trip-price">${t.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>
-            <a href="${t.url}" target="_blank" rel="noopener nofollow sponsored" class="btn-buy">Escolher Poltrona ↗</a>
+            ${!t.consultaDireta && t.preco === minPrice ? `<span class="best-tag">MENOR PREÇO</span>` : ''}
+            ${t.consultaDireta
+              ? `<div style="font-size:0.84rem; color:var(--muted); font-weight:600;">Tarifas e poltronas ao vivo</div>`
+              : `<div class="trip-price">${t.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>`
+            }
+            <a href="${t.url}" target="_blank" rel="noopener nofollow sponsored" class="btn-buy">
+              ${t.consultaDireta ? 'Ver horários e preços ↗' : 'Escolher Poltrona ↗'}
+            </a>
           </div>
         </article>
       `).join('');
+
+      const companiesHtml = `
+        <div class="editorial-box" style="margin:12px 0 0;">
+          <h3 style="font-size:1.05rem; margin-bottom:6px;">Comprar direto no site oficial das Viações</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">Prefere emitir direto com a empresa de ônibus sem intermediários? Acesse os canais oficiais abaixo:</p>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px;">
+            ${directCompanies.map(c => `
+              <a href="${c.url}" target="_blank" rel="noopener nofollow" style="display:flex; justify-content:space-between; align-items:center; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface-alt);">
+                <div>
+                  <strong style="display:block; font-size:0.92rem;">${c.nome}</strong>
+                  <small style="color:var(--muted); font-size:0.76rem;">${c.regiao}</small>
+                </div>
+                <span style="color:var(--emerald-bright); font-weight:800;">↗</span>
+              </a>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = cardsHtml + companiesHtml;
     }
 
     if (!localStorage.getItem('bp_lgpd_ok')) {
