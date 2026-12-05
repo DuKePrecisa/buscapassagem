@@ -10,7 +10,7 @@
     gtag('js', new Date());
   </script>
   <title>BuscaPassagem — Comparador de Passagens de Ônibus Online | DuKêPrecisa</title>
-  <meta name="description" content="Compare preços e horários de passagens de ônibus entre as principais viações e plataformas rodoviárias do Brasil. Encontre passagens baratas sem taxas extras." />
+  <meta name="description" content="Compare horários e tarifas de passagens de ônibus entre as principais viações e plataformas rodoviárias do Brasil. Encontre passagens baratas sem taxas extras." />
   <meta name="theme-color" content="#091b33" />
   <link rel="canonical" href="https://buscapassagem.dukeprecisa.com.br/" />
   <link rel="icon" type="image/svg+xml" href="https://buscapassagem.dukeprecisa.com.br/favicon.svg" />
@@ -28,7 +28,6 @@
       --emerald-bg: #ecfdf5;
       --purple: #7c3aed;
       --purple-dark: #6d28d9;
-      --amber: #d97706;
       --bg: #f4f7fb;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
@@ -289,54 +288,30 @@
       font-size: 0.82rem;
     }
 
-    /* Toolbar de Filtros */
-    .toolbar {
+    /* Info da Rota Calculada */
+    .route-summary-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
       background: var(--surface);
-      padding: 14px 16px;
+      padding: 14px 18px;
       border-radius: var(--radius);
       border: 1px solid var(--border);
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .filter-pills { display: flex; flex-wrap: wrap; gap: 8px; }
-    .filter-pill {
-      padding: 6px 14px;
+    .route-badges { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .info-chip {
+      background: var(--emerald-bg);
+      color: var(--emerald-bright);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 5px 12px;
       border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--muted);
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .filter-pill.active {
-      background: var(--emerald);
-      color: #fff;
-      border-color: var(--emerald);
-    }
-    .sort-select {
-      padding: 7px 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      font-size: 0.85rem;
-      color: var(--text);
-      background: var(--surface-alt);
     }
 
-    /* Cards de Viagens / Horários */
-    .results-meta {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+    /* Cards de Plataformas */
     .trip-list {
       display: flex;
       flex-direction: column;
@@ -350,7 +325,7 @@
       padding: 18px 20px;
       box-shadow: var(--shadow);
       display: grid;
-      grid-template-columns: 1.2fr 1.5fr 1fr;
+      grid-template-columns: 1.2fr 1.4fr 1fr;
       gap: 16px;
       align-items: center;
     }
@@ -358,7 +333,7 @@
       .trip-card { grid-template-columns: 1fr; }
     }
 
-    .viacao-name { font-size: 1.08rem; font-weight: 800; margin-bottom: 4px; }
+    .viacao-name { font-size: 1.12rem; font-weight: 800; margin-bottom: 4px; }
     .seat-badge {
       display: inline-block;
       font-size: 0.74rem;
@@ -368,7 +343,7 @@
       background: var(--emerald-bg);
       color: var(--emerald-bright);
     }
-    .partner-tag { font-size: 0.78rem; color: var(--muted); margin-top: 6px; }
+    .partner-tag { font-size: 0.8rem; color: var(--muted); margin-top: 6px; }
 
     .time-block {
       display: flex;
@@ -377,14 +352,13 @@
       gap: 14px;
       text-align: center;
     }
-    .time-big { font-size: 1.35rem; font-weight: 800; }
-    .city-small { font-size: 0.78rem; color: var(--muted); max-width: 130px; }
+    .time-big { font-size: 1.02rem; font-weight: 800; }
+    .city-small { font-size: 0.78rem; color: var(--muted); max-width: 140px; }
     .duration-line {
       flex: 1;
-      max-width: 120px;
+      max-width: 140px;
       border-top: 2px dashed var(--border);
-      position: relative;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
       padding-top: 4px;
     }
@@ -394,7 +368,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 7px;
     }
     @media (max-width: 780px) {
       .price-action { align-items: flex-start; text-align: left; border-top: 1px solid var(--border); padding-top: 12px; }
@@ -407,7 +381,7 @@
       padding: 2px 8px;
       border-radius: 6px;
     }
-    .trip-price { font-size: 1.5rem; font-weight: 800; color: var(--emerald-bright); line-height: 1.1; }
+    .live-note { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
     .btn-buy {
       background: var(--emerald);
       color: #fff;
@@ -574,7 +548,7 @@
   <section class="hero">
     <div class="container">
       <h1>Compare passagens de ônibus e viaje pagando menos</h1>
-      <p>Pesquise horários, categorias de poltrona e preços nas principais plataformas rodoviárias do Brasil e finalize sua compra direto no site oficial.</p>
+      <p>Selecione origem, destino e data para calcular a distância do trecho e abrir os comparadores já ordenados pela menor tarifa disponível.</p>
 
       <form class="search-card" onsubmit="event.preventDefault(); searchTrips();">
         <div class="search-grid">
@@ -618,29 +592,13 @@
       <div class="ad-slot">Espaço Reservado Google AdSense</div>
     </div>
 
-    <!-- Barra de Filtros -->
-    <div class="toolbar">
-      <div class="filter-pills">
-        <button type="button" class="filter-pill active" onclick="setSeatFilter('todos', this)">Todas as Classes</button>
-        <button type="button" class="filter-pill" onclick="setSeatFilter('Convencional', this)">Convencional</button>
-        <button type="button" class="filter-pill" onclick="setSeatFilter('Executivo', this)">Executivo</button>
-        <button type="button" class="filter-pill" onclick="setSeatFilter('Semi-Leito', this)">Semi-Leito</button>
-        <button type="button" class="filter-pill" onclick="setSeatFilter('Leito', this)">Leito</button>
-      </div>
-
-      <select id="sortSelect" class="sort-select" onchange="renderTrips()" aria-label="Ordenar horários">
-        <option value="menor-preco">Ordenar: Menor Preço</option>
-        <option value="mais-cedo">Ordenar: Saída Mais Cedo</option>
-        <option value="menor-duracao">Ordenar: Viagem Mais Rápida</option>
-      </select>
+    <!-- Barra de Resumo da Rota -->
+    <div class="route-summary-bar">
+      <span id="resultsSummary" style="font-weight:700; font-size:0.95rem;">Calculando rota...</span>
+      <div class="route-badges" id="routeBadges"></div>
     </div>
 
-    <div class="results-meta">
-      <span id="resultsSummary">Carregando opções de viagem...</span>
-      <span>Redirecionamento direto ordenado pelo menor preço</span>
-    </div>
-
-    <!-- Lista de Horários + Viações Oficiais -->
+    <!-- Lista de Plataformas + Viações Oficiais -->
     <div class="trip-list" id="tripList"></div>
 
     <!-- Destaque da Loja Parceira DuKêPrecisa -->
@@ -661,8 +619,8 @@
     <!-- Conteúdo Editorial SEO -->
     <section class="editorial-box">
       <h2>Como funciona a comparação no BuscaPassagem?</h2>
-      <p>O <strong>BuscaPassagem</strong> reúne ofertas das principais plataformas de passagens rodoviárias do Brasil (como Quero Passagem, ClickBus, Buson e DeÔnibus) e atalhos para viações oficiais, permitindo comparar horários de embarque, tempo de percurso e tipo de poltrona em uma única tela.</p>
-      <p>Não cobramos nenhuma taxa adicional sobre o valor da passagem: ao clicar em <strong>"Ver horários e preços"</strong>, você é redirecionado diretamente para o ambiente seguro do parceiro selecionado com o trecho e a data já preenchidos.</p>
+      <p>O <strong>BuscaPassagem</strong> calcula a distância rodoviária do trajeto e prepara links diretos ordenados pelo menor preço nas principais plataformas de passagens do Brasil (Quero Passagem, Buson, ClickBus e DeÔnibus), além de atalhos para as viações oficiais.</p>
+      <p>Não cobramos nenhuma taxa adicional sobre o valor do bilhete: ao clicar em <strong>"Ver menor tarifa ao vivo"</strong>, você consulta os horários exatos, escolhe sua poltrona e finaliza a compra diretamente no ambiente seguro do parceiro selecionado.</p>
     </section>
   </main>
 
@@ -672,7 +630,7 @@
       <div class="footer-inner">
         <div style="max-width:440px;">
           <strong style="color:#fff; font-size:1.05rem;">BuscaPassagem • Rede DuKêPrecisa</strong>
-          <p style="margin-top:6px;">Comparador informativo de passagens rodoviárias. Preços e disponibilidade sujeitos à confirmação no site oficial da viação ou plataforma parceira.</p>
+          <p style="margin-top:6px;">Comparador informativo de passagens rodoviárias. Preços, horários e disponibilidade de assentos são exibidos ao vivo no site oficial da viação ou plataforma parceira.</p>
         </div>
 
         <div>
@@ -708,10 +666,9 @@
   <script>
     document.getElementById('yearSpan').textContent = new Date().getFullYear();
 
-    // URL do Cloudflare Worker
-    const BUS_WORKER_URL = ""; // Ex: "https://buscapassagem-api.apss1975.workers.dev"
+    // Cole aqui a URL do seu Cloudflare Worker (ex: "https://buscapassagem-api.apss1975.workers.dev")
+    const BUS_WORKER_URL = "";
 
-    // Lista inicial instantânea enquanto carrega os 5.570 municípios do IBGE
     let CIDADES = [
       { nome: "São Luís, MA", slug: "sao-luis-ma" },
       { nome: "Miranda do Norte, MA", slug: "miranda-do-norte-ma" },
@@ -733,7 +690,6 @@
       { nome: "Goiânia, GO", slug: "goiania-go" }
     ];
 
-    // Tema Claro / Escuro sincronizado com localStorage
     function applyTheme(theme) {
       document.documentElement.setAttribute('data-theme', theme);
       localStorage.setItem('dp_theme', theme);
@@ -755,7 +711,6 @@
       }
     })();
 
-    // Data padrão: amanhã
     (function initDate() {
       const d = new Date();
       d.setDate(d.getDate() + 1);
@@ -777,7 +732,7 @@
         .replace(/^-|-$/g, "");
     }
 
-    // Carrega todos os 5.570 municípios do IBGE e salva no cache local
+    // Carrega todos os 5.570 municípios do IBGE
     (async function loadAllBrazilianCities() {
       const CACHE_KEY = "bp_ibge_municipios_v1";
       try {
@@ -805,9 +760,7 @@
           CIDADES = listaCompleta;
           localStorage.setItem(CACHE_KEY, JSON.stringify(listaCompleta));
         }
-      } catch (e) {
-        console.warn("Usando lista reduzida de cidades:", e);
-      }
+      } catch (_) {}
     })();
 
     function filterCities(type) {
@@ -867,31 +820,30 @@
       searchTrips();
     }
 
-    let currentTrips = [];
-    let seatFilter = 'todos';
-
-    function setSeatFilter(cat, btn) {
-      seatFilter = cat;
-      document.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      renderTrips();
-    }
-
     function formatDateBR(iso, sep = "-") {
       const p = String(iso || "").split("-");
       return p.length === 3 ? `${p[2]}${sep}${p[1]}${sep}${p[0]}` : iso;
+    }
+
+    function formatDuration(mins) {
+      if (!mins || mins <= 0) return "";
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${h}h${m ? String(m).padStart(2, '0') : ''}`;
     }
 
     function buildPartnerLinks(origSlug, destSlug, dateIso) {
       const dataBr = formatDateBR(dateIso, "-");
       return {
         queroPassagem: `https://queropassagem.com.br/onibus/${origSlug}-para-${destSlug}?data=${dataBr}&ordenar=menor-preco`,
-        clickBus: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${dateIso}&sort=price_asc`,
         buson: `https://www.buson.com.br/passagem-de-onibus/${origSlug}/${destSlug}/${dateIso}?ordem=preco`,
+        clickBus: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${dateIso}&sort=price_asc`,
         deOnibus: `https://deonibus.com/onibus/${origSlug}-para-${destSlug}?data=${dataBr}&sort=price`
       };
     }
 
+    let currentTrips = [];
+    let routeStats = { km: 0, duracaoMin: 0 };
     let directCompanies = [
       { nome: "Expresso Guanabara", regiao: "Norte, Nordeste e Centro-Oeste", url: "https://viajeguanabara.com.br/" },
       { nome: "Viação Gontijo", regiao: "Nacional (Nordeste, Sudeste e Sul)", url: "https://www.gontijo.com.br/" },
@@ -906,35 +858,40 @@
       const origSlug = toSlug(orig);
       const destSlug = toSlug(dest);
 
+      document.getElementById('resultsSummary').textContent = `Calculando distância e preparando links para ${orig} → ${dest}...`;
+
       if (BUS_WORKER_URL) {
         try {
-          const res = await fetch(`${BUS_WORKER_URL}/?origem=${origSlug}&destino=${destSlug}&data=${dateStr}`);
+          const params = new URLSearchParams({
+            origem: origSlug,
+            destino: destSlug,
+            origemNome: orig,
+            destinoNome: dest,
+            data: dateStr
+          });
+          const res = await fetch(`${BUS_WORKER_URL}/?${params.toString()}`);
           const data = await res.json();
           if (data && Array.isArray(data.viagens) && data.viagens.length) {
             currentTrips = data.viagens;
+            routeStats = { km: data.distanciaKm || 0, duracaoMin: data.duracaoMin || 0 };
             if (Array.isArray(data.viacoesDiretas)) directCompanies = data.viacoesDiretas;
             renderTrips();
             return;
           }
         } catch (e) {
-          console.warn("Usando links diretos locais:", e);
+          console.warn("Usando links locais:", e);
         }
       }
 
       const links = buildPartnerLinks(origSlug, destSlug, dateStr);
+      routeStats = { km: 0, duracaoMin: 0 };
       currentTrips = [
-        { viacao: "Todas as viações do trecho", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "Quero Passagem", url: links.queroPassagem },
-        { viacao: "Comparador e viações oficiais", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "ClickBus", url: links.clickBus },
-        { viacao: "Passagens rodoviárias online", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "Buson", url: links.buson },
-        { viacao: "Reserva online sem filas", classe: "Todas as classes", saida: "Consulte", chegada: "Horários", duracaoMin: 0, preco: 0, consultaDireta: true, parceiro: "DeÔnibus", url: links.deOnibus }
+        { parceiro: "Quero Passagem", viacao: "Comparador oficial • Todas as viações do trecho", classe: "Todas as classes", destaque: "Ordenado pelo menor preço", url: links.queroPassagem },
+        { parceiro: "Buson", viacao: "Viações regionais e interestaduais online", classe: "Todas as classes", destaque: "Tarifas promocionais", url: links.buson },
+        { parceiro: "ClickBus", viacao: "Principais empresas rodoviárias do Brasil", classe: "Todas as classes", destaque: "Compra rápida sem filas", url: links.clickBus },
+        { parceiro: "DeÔnibus", viacao: "Reserva online em todo o território nacional", classe: "Todas as classes", destaque: "Poltronas ao vivo", url: links.deOnibus }
       ];
       renderTrips();
-    }
-
-    function formatDuration(mins) {
-      const h = Math.floor(mins / 60);
-      const m = mins % 60;
-      return `${h}h${m ? String(m).padStart(2, '0') : ''}`;
     }
 
     function renderTrips() {
@@ -942,25 +899,19 @@
       const dest = document.getElementById('destInput').value.trim();
       const dateStr = document.getElementById('dateInput').value;
       const dataBr = formatDateBR(dateStr, "/");
-      const sortBy = document.getElementById('sortSelect').value;
 
-      let list = [...currentTrips];
-      if (seatFilter !== 'todos') {
-        list = list.filter(t => t.consultaDireta || t.classe === seatFilter);
-      }
+      document.getElementById('resultsSummary').textContent = `${orig} → ${dest} • Data: ${dataBr}`;
 
-      if (sortBy === 'menor-preco') list.sort((a, b) => (a.preco || 9999) - (b.preco || 9999));
-      if (sortBy === 'mais-cedo') list.sort((a, b) => a.saida.localeCompare(b.saida));
-      if (sortBy === 'menor-duracao') list.sort((a, b) => (a.duracaoMin || 9999) - (b.duracaoMin || 9999));
-
-      document.getElementById('resultsSummary').textContent =
-        `Trecho: ${orig} → ${dest} • Data: ${dataBr}`;
+      const badges = [];
+      if (routeStats.km > 0) badges.push(`<span class="info-chip">🛣️ ~${routeStats.km} km de estrada</span>`);
+      if (routeStats.duracaoMin > 0) badges.push(`<span class="info-chip">⏱️ Duração est.: ${formatDuration(routeStats.duracaoMin)}</span>`);
+      badges.push(`<span class="info-chip">🔽 Filtro: Menor Preço</span>`);
+      document.getElementById('routeBadges').innerHTML = badges.join('');
 
       const container = document.getElementById('tripList');
-      const precosReais = list.filter(x => !x.consultaDireta && x.preco > 0).map(x => x.preco);
-      const minPrice = precosReais.length ? Math.min(...precosReais) : null;
+      const duracaoTexto = routeStats.duracaoMin > 0 ? `~${formatDuration(routeStats.duracaoMin)}` : dataBr;
 
-      const cardsHtml = list.map(t => `
+      const cardsHtml = currentTrips.map((t, idx) => `
         <article class="trip-card">
           <div>
             <div class="viacao-name">${t.parceiro}</div>
@@ -970,24 +921,21 @@
 
           <div class="time-block">
             <div>
-              <div class="time-big" style="font-size:${t.consultaDireta ? '1.05rem' : '1.35rem'}">${t.saida}</div>
+              <div class="time-big">Origem</div>
               <div class="city-small">${orig}</div>
             </div>
-            <div class="duration-line">${t.duracaoMin > 0 ? formatDuration(t.duracaoMin) : dataBr}</div>
+            <div class="duration-line">${duracaoTexto}</div>
             <div>
-              <div class="time-big" style="font-size:${t.consultaDireta ? '1.05rem' : '1.35rem'}">${t.chegada}</div>
+              <div class="time-big">Destino</div>
               <div class="city-small">${dest}</div>
             </div>
           </div>
 
           <div class="price-action">
-            ${!t.consultaDireta && t.preco === minPrice ? `<span class="best-tag">MENOR PREÇO</span>` : ''}
-            ${t.consultaDireta
-              ? `<div style="font-size:0.84rem; color:var(--muted); font-weight:600;">Tarifas e poltronas ao vivo</div>`
-              : `<div class="trip-price">${t.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}</div>`
-            }
+            ${idx === 0 ? `<span class="best-tag">MAIS BUSCADO</span>` : ''}
+            <span class="live-note">${t.destaque || 'Tarifas ao vivo'}</span>
             <a href="${t.url}" target="_blank" rel="noopener nofollow sponsored" class="btn-buy">
-              ${t.consultaDireta ? 'Ver horários e preços ↗' : 'Escolher Poltrona ↗'}
+              Ver menor tarifa ao vivo ↗
             </a>
           </div>
         </article>
