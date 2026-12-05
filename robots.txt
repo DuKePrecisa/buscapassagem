@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /cdn-cgi/
+Disallow: /api/
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://buscapassagem.dukeprecisa.com.br/sitemap.xml
