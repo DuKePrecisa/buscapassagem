@@ -13,7 +13,9 @@
   <meta name="description" content="Compare preços e horários de passagens de ônibus entre as principais viações e plataformas rodoviárias do Brasil. Encontre passagens baratas sem taxas extras." />
   <meta name="theme-color" content="#091b33" />
   <link rel="canonical" href="https://buscapassagem.dukeprecisa.com.br/" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23091b33'/%3E%3Crect x='14' y='16' width='36' height='28' rx='6' fill='none' stroke='%2310b981' stroke-width='4.5'/%3E%3Cline x1='14' y1='30' x2='50' y2='30' stroke='%2310b981' stroke-width='3.5'/%3E%3Ccircle cx='22' cy='48' r='4' fill='%23ffffff'/%3E%3Ccircle cx='42' cy='48' r='4' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="https://buscapassagem.dukeprecisa.com.br/favicon.svg" />
+  <link rel="apple-touch-icon" href="https://buscapassagem.dukeprecisa.com.br/favicon.svg" />
+  <link rel="manifest" href="/manifest.json" />
 
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
 
@@ -422,13 +424,54 @@
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
-      gap: 16px;
+      gap: 20px;
       border-bottom: 1px solid rgba(255,255,255,0.1);
-      padding-bottom: 18px;
+      padding-bottom: 20px;
       margin-bottom: 16px;
     }
-    .footer-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .footer-col-title {
+      color: #fff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+    }
+    .footer-links { display: flex; gap: 14px; flex-wrap: wrap; }
+    .footer-links a { color: #cbd5e1; }
     .footer-links a:hover { color: #fff; text-decoration: underline; }
+
+    /* Banner LGPD */
+    .lgpd-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 960px;
+      margin: 0 auto;
+      background: #091b33;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      padding: 14px 18px;
+      border-radius: 12px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      z-index: 55;
+      font-size: 0.84rem;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.35);
+    }
+    .lgpd-banner.show { display: flex; flex-wrap: wrap; }
+    .btn-lgpd {
+      background: var(--emerald);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
@@ -556,23 +599,43 @@
     </section>
   </main>
 
+  <!-- Rodapé com Links Legais e da Rede -->
   <footer>
     <div class="container">
       <div class="footer-inner">
-        <div>
-          <strong style="color:#fff;">BuscaPassagem • Rede DuKêPrecisa</strong>
-          <p style="margin-top:4px;">Comparador informativo de passagens rodoviárias. Preços e disponibilidade sujeitos à confirmação no site da viação/parceiro.</p>
+        <div style="max-width:440px;">
+          <strong style="color:#fff; font-size:1.05rem;">BuscaPassagem • Rede DuKêPrecisa</strong>
+          <p style="margin-top:6px;">Comparador informativo de passagens rodoviárias. Preços e disponibilidade sujeitos à confirmação no site oficial da viação ou plataforma parceira.</p>
         </div>
-        <div class="footer-links">
-          <a href="https://dukeprecisa.com.br">Portal DuKêPrecisa</a>
-          <a href="https://buscafarma.dukeprecisa.com.br">BuscaFarma</a>
-          <a href="https://invescalc.dukeprecisa.com.br">InvesCalc</a>
-          <a href="https://calculatudobox.dukeprecisa.com.br">CalculaTudoBox</a>
+
+        <div>
+          <div class="footer-col-title">Institucional & Legal</div>
+          <div class="footer-links">
+            <a href="privacidade.html">Política de Privacidade</a>
+            <a href="termos.html">Termos de Uso</a>
+            <a href="contato.html">Contato</a>
+          </div>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Rede DuKêPrecisa</div>
+          <div class="footer-links">
+            <a href="https://dukeprecisa.com.br">Portal Principal</a>
+            <a href="https://buscafarma.dukeprecisa.com.br">BuscaFarma</a>
+            <a href="https://invescalc.dukeprecisa.com.br">InvesCalc</a>
+            <a href="https://calculatudobox.dukeprecisa.com.br">CalculaTudoBox</a>
+          </div>
         </div>
       </div>
-      <p>© <span id="yearSpan"></span> BuscaPassagem (buscapassagem.dukeprecisa.com.br)</p>
+      <p>© <span id="yearSpan"></span> BuscaPassagem (buscapassagem.dukeprecisa.com.br) — Todos os direitos reservados.</p>
     </div>
   </footer>
+
+  <!-- Banner LGPD -->
+  <div id="lgpdBanner" class="lgpd-banner">
+    <span>Usamos cookies essenciais e de publicidade (Google AdSense) para personalizar anúncios e analisar o tráfego conforme nossa <a href="privacidade.html" style="color:#6ee7b7;text-decoration:underline;">Política de Privacidade</a>.</span>
+    <button type="button" class="btn-lgpd" onclick="acceptLgpd()">Concordar e Fechar</button>
+  </div>
 
   <script>
     document.getElementById('yearSpan').textContent = new Date().getFullYear();
@@ -685,7 +748,6 @@
     }
 
     function buildPartnerLinks(origSlug, destSlug, dateStr) {
-      // Substitua pelos seus links de afiliado Awin / Admitad / FlixBus quando aprovados
       return {
         queroPassagem: `https://queropassagem.com.br/onibus/${origSlug}-para-${destSlug}?data=${dateStr}`,
         clickBus: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${dateStr}`,
@@ -714,7 +776,6 @@
         }
       }
 
-      // Geração dinâmica de vitrine comparativa com deep links reais por trecho e data
       const links = buildPartnerLinks(origSlug, destSlug, dateStr);
       currentTrips = [
         { viacao: "Guanabara / Parceiros", classe: "Executivo", saida: "07:30", chegada: "14:45", duracaoMin: 435, preco: 119.90, parceiro: "Quero Passagem", url: links.queroPassagem },
@@ -783,6 +844,14 @@
           </div>
         </article>
       `).join('');
+    }
+
+    if (!localStorage.getItem('bp_lgpd_ok')) {
+      document.getElementById('lgpdBanner').classList.add('show');
+    }
+    function acceptLgpd() {
+      localStorage.setItem('bp_lgpd_ok', '1');
+      document.getElementById('lgpdBanner').classList.remove('show');
     }
 
     searchTrips();
