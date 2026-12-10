@@ -967,6 +967,26 @@
       const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
       const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
+      // Cálculo de faixa média estimada para fallback quando a API não tiver tarifa em cache
+      const distAereaLocalKm =
+        aeroOrig && aeroDestLocal
+          ? Math.max(150, Math.round(distanciaHaversineKm(aeroOrig.lat, aeroOrig.lon, aeroDestLocal.lat, aeroDestLocal.lon)))
+          : distKm;
+
+      const faixaVooLocalMin = Math.round(310 + distAereaLocalKm * 0.42);
+      const faixaVooLocalMax = Math.round(520 + distAereaLocalKm * 0.72);
+
+      let faixaVooHubMin = faixaVooLocalMin;
+      let faixaVooHubMax = faixaVooLocalMax;
+      if (aeroOrig && aeroDestHub && hubDestIata !== iataD) {
+        const distAereaHubKm = Math.max(
+          150,
+          Math.round(distanciaHaversineKm(aeroOrig.lat, aeroOrig.lon, aeroDestHub.lat, aeroDestHub.lon))
+        );
+        faixaVooHubMin = Math.round(270 + distAereaHubKm * 0.36);
+        faixaVooHubMax = Math.round(450 + distAereaHubKm * 0.62);
+      }
+
       let aviaoHtml = "";
       if (!iataO || !iataD) {
         aviaoHtml = `
@@ -1005,7 +1025,7 @@
           <div class="offer-item">
             <div class="offer-info">
               <strong>${aeroOrig.nome} → ${aeroDestLocal.nome}</strong>
-              <span>Aeroporto mais próximo do destino</span>
+              <span>Aeroporto mais próximo • Est. ${formatBRL(faixaVooLocalMin)} a ${formatBRL(faixaVooLocalMax)}</span>
             </div>
             <div class="offer-price">
               <a href="${skyLocalUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar em R$ →</a>
@@ -1017,7 +1037,7 @@
             <div class="offer-item">
               <div class="offer-info">
                 <strong>${aeroOrig.nome} → ${aeroDestHub.nome}</strong>
-                <span>Hub regional (geralmente mais barato)</span>
+                <span>Hub regional • Est. ${formatBRL(faixaVooHubMin)} a ${formatBRL(faixaVooHubMax)}</span>
               </div>
               <div class="offer-price">
                 <a href="${skyHubUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar Hub →</a>
