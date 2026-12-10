@@ -243,14 +243,14 @@
     <form class="search-box" onsubmit="event.preventDefault(); executarBusca();">
       <div class="field">
         <label for="inputOrigem">Cidade de Origem</label>
-        <input id="inputOrigem" list="cidadesBrasil" value="São Luís - MA" placeholder="Ex: Mossoró - RN" required />
+        <input id="inputOrigem" list="cidadesBrasil" value="São Luís - MA" placeholder="Ex: São Paulo - SP" required />
       </div>
 
       <button type="button" class="btn-swap" onclick="inverterCidades()" title="Inverter origem e destino">⇄</button>
 
       <div class="field">
         <label for="inputDestino">Cidade de Destino</label>
-        <input id="inputDestino" list="cidadesBrasil" value="Teresina - PI" placeholder="Ex: São Paulo - SP" required />
+        <input id="inputDestino" list="cidadesBrasil" value="Teresina - PI" placeholder="Ex: Mossoró - RN" required />
       </div>
 
       <div class="field">
@@ -271,7 +271,7 @@
     </datalist>
 
     <div class="quick-routes">
-      <button type="button" class="quick-chip" onclick="atalhoRota('Mossoró - RN', 'São Paulo - SP')">Mossoró → São Paulo</button>
+      <button type="button" class="quick-chip" onclick="atalhoRota('São Paulo - SP', 'Mossoró - RN')">São Paulo → Mossoró</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('Juazeiro do Norte - CE', 'Teresina - PI')">Juazeiro do Norte → Teresina</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Teresina - PI')">São Luís → Teresina</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('Miranda do Norte - MA', 'São Luís - MA')">Miranda do Norte → São Luís</button>
@@ -283,7 +283,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados via API oficial parceira (Travelpayouts/Aviasales) em Reais (BRL). Quando a cidade não possui aeroporto comercial próprio, o sistema seleciona automaticamente o aeroporto mais próximo. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
+      <strong>Transparência:</strong> Os preços aéreos são consultados via API oficial parceira (Travelpayouts/Aviasales) em Reais (BRL), comparando tanto o aeroporto local quanto o hub regional mais próximo para garantir a menor tarifa. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
     </div>
   </main>
 
@@ -297,55 +297,91 @@
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
     const TP_MARKER = "614760";
 
+    // Capitais e principais polos com coordenadas exatas (prioridade quando digitado sem UF)
+    const PRINCIPAIS_CIDADES = {
+      "sao paulo": { id: 3550308, nome: "São Paulo", uf: "SP", lat: -23.5505, lon: -46.6333 },
+      "rio de janeiro": { id: 3304557, nome: "Rio de Janeiro", uf: "RJ", lat: -22.9068, lon: -43.1729 },
+      "belo horizonte": { id: 3106200, nome: "Belo Horizonte", uf: "MG", lat: -19.9167, lon: -43.9345 },
+      "brasilia": { id: 5300108, nome: "Brasília", uf: "DF", lat: -15.7942, lon: -47.8822 },
+      "salvador": { id: 2927408, nome: "Salvador", uf: "BA", lat: -12.9714, lon: -38.5014 },
+      "fortaleza": { id: 2304400, nome: "Fortaleza", uf: "CE", lat: -3.7172, lon: -38.5433 },
+      "recife": { id: 2611606, nome: "Recife", uf: "PE", lat: -8.0476, lon: -34.8770 },
+      "curitiba": { id: 4106902, nome: "Curitiba", uf: "PR", lat: -25.4284, lon: -49.2733 },
+      "porto alegre": { id: 4314902, nome: "Porto Alegre", uf: "RS", lat: -30.0346, lon: -51.2177 },
+      "manaus": { id: 1302603, nome: "Manaus", uf: "AM", lat: -3.1190, lon: -60.0217 },
+      "belem": { id: 1501402, nome: "Belém", uf: "PA", lat: -1.4558, lon: -48.5044 },
+      "goiania": { id: 5208707, nome: "Goiânia", uf: "GO", lat: -16.6869, lon: -49.2648 },
+      "sao luis": { id: 2111300, nome: "São Luís", uf: "MA", lat: -2.5307, lon: -44.3068 },
+      "teresina": { id: 2211001, nome: "Teresina", uf: "PI", lat: -5.0892, lon: -42.8019 },
+      "natal": { id: 2408102, nome: "Natal", uf: "RN", lat: -5.7945, lon: -35.2110 },
+      "mossoro": { id: 2408003, nome: "Mossoró", uf: "RN", lat: -5.1878, lon: -37.3442 },
+      "joao pessoa": { id: 2507507, nome: "João Pessoa", uf: "PB", lat: -7.1195, lon: -34.8450 },
+      "maceio": { id: 2704302, nome: "Maceió", uf: "AL", lat: -9.6658, lon: -35.7350 },
+      "aracaju": { id: 2800308, nome: "Aracaju", uf: "SE", lat: -10.9472, lon: -37.0731 },
+      "cuiaba": { id: 5103403, nome: "Cuiabá", uf: "MT", lat: -15.6014, lon: -56.0979 },
+      "campo grande": { id: 5002704, nome: "Campo Grande", uf: "MS", lat: -20.4697, lon: -54.6201 },
+      "florianopolis": { id: 4205407, nome: "Florianópolis", uf: "SC", lat: -27.5954, lon: -48.5480 },
+      "vitoria": { id: 3205309, nome: "Vitória", uf: "ES", lat: -20.3155, lon: -40.3128 },
+      "palmas": { id: 1721000, nome: "Palmas", uf: "TO", lat: -10.2491, lon: -48.3243 },
+      "macapa": { id: 1600303, nome: "Macapá", uf: "AP", lat: 0.0349, lon: -51.0694 },
+      "porto velho": { id: 1100205, nome: "Porto Velho", uf: "RO", lat: -8.7612, lon: -63.9004 },
+      "rio branco": { id: 1200401, nome: "Rio Branco", uf: "AC", lat: -9.9754, lon: -67.8249 },
+      "boa vista": { id: 1400100, nome: "Boa Vista", uf: "RR", lat: 2.8235, lon: -60.6758 },
+      "juazeiro do norte": { id: 2307304, nome: "Juazeiro do Norte", uf: "CE", lat: -7.2131, lon: -39.3153 },
+      "imperatriz": { id: 2105302, nome: "Imperatriz", uf: "MA", lat: -5.5264, lon: -47.4917 },
+      "miranda do norte": { id: 2106755, nome: "Miranda do Norte", uf: "MA", lat: -3.5681, lon: -44.5853 }
+    };
+
+    // Aeroportos marcados com hub: true (grandes centros com tarifas competitivas) ou false (regionais)
     const AEROPORTOS_BR = [
-      { iata: "SLZ", nome: "São Luís (SLZ)", lat: -2.585, lon: -44.234 },
-      { iata: "IMP", nome: "Imperatriz (IMP)", lat: -5.531, lon: -47.460 },
-      { iata: "THE", nome: "Teresina (THE)", lat: -5.059, lon: -42.823 },
-      { iata: "PHB", nome: "Parnaíba (PHB)", lat: -2.893, lon: -41.732 },
-      { iata: "FOR", nome: "Fortaleza (FOR)", lat: -3.776, lon: -38.532 },
-      { iata: "JDO", nome: "Juazeiro do Norte (JDO)", lat: -7.218, lon: -39.270 },
-      { iata: "JJD", nome: "Jericoacoara (JJD)", lat: -2.906, lon: -40.358 },
-      { iata: "MVF", nome: "Mossoró (MVF)", lat: -5.195, lon: -37.362 },
-      { iata: "NAT", nome: "Natal (NAT)", lat: -5.768, lon: -35.376 },
-      { iata: "BEL", nome: "Belém (BEL)", lat: -1.379, lon: -48.476 },
-      { iata: "MAB", nome: "Marabá (MAB)", lat: -5.368, lon: -49.138 },
-      { iata: "STM", nome: "Santarém (STM)", lat: -2.424, lon: -54.785 },
-      { iata: "REC", nome: "Recife (REC)", lat: -8.126, lon: -34.923 },
-      { iata: "PNZ", nome: "Petrolina (PNZ)", lat: -9.362, lon: -40.569 },
-      { iata: "JPA", nome: "João Pessoa (JPA)", lat: -7.145, lon: -34.948 },
-      { iata: "CPV", nome: "Campina Grande (CPV)", lat: -7.269, lon: -35.896 },
-      { iata: "MCZ", nome: "Maceió (MCZ)", lat: -9.510, lon: -35.791 },
-      { iata: "AJU", nome: "Aracaju (AJU)", lat: -10.984, lon: -37.070 },
-      { iata: "SSA", nome: "Salvador (SSA)", lat: -12.908, lon: -38.322 },
-      { iata: "IOS", nome: "Ilhéus (IOS)", lat: -14.815, lon: -39.033 },
-      { iata: "BPS", nome: "Porto Seguro (BPS)", lat: -16.438, lon: -39.080 },
-      { iata: "VDC", nome: "Vitória da Conquista (VDC)", lat: -14.907, lon: -40.914 },
-      { iata: "BRA", nome: "Barreiras (BRA)", lat: -12.078, lon: -45.008 },
-      { iata: "BSB", nome: "Brasília (BSB)", lat: -15.871, lon: -47.918 },
-      { iata: "GYN", nome: "Goiânia (GYN)", lat: -16.632, lon: -49.220 },
-      { iata: "PMW", nome: "Palmas (PMW)", lat: -10.291, lon: -48.357 },
-      { iata: "CGB", nome: "Cuiabá (CGB)", lat: -15.652, lon: -56.116 },
-      { iata: "CGR", nome: "Campo Grande (CGR)", lat: -20.468, lon: -54.672 },
-      { iata: "MAO", nome: "Manaus (MAO)", lat: -3.038, lon: -60.049 },
-      { iata: "PVH", nome: "Porto Velho (PVH)", lat: -8.709, lon: -63.902 },
-      { iata: "RBR", nome: "Rio Branco (RBR)", lat: -9.869, lon: -67.894 },
-      { iata: "MCP", nome: "Macapá (MCP)", lat: 0.050, lon: -51.072 },
-      { iata: "BVB", nome: "Boa Vista (BVB)", lat: 2.846, lon: -60.690 },
-      { iata: "SAO", nome: "São Paulo (GRU/CGH)", lat: -23.435, lon: -46.473 },
-      { iata: "VCP", nome: "Campinas (VCP)", lat: -23.007, lon: -47.134 },
-      { iata: "RAO", nome: "Ribeirão Preto (RAO)", lat: -21.134, lon: -47.774 },
-      { iata: "SJP", nome: "São José do Rio Preto (SJP)", lat: -20.816, lon: -49.406 },
-      { iata: "RIO", nome: "Rio de Janeiro (GIG/SDU)", lat: -22.809, lon: -43.250 },
-      { iata: "BHZ", nome: "Belo Horizonte (CNF)", lat: -19.624, lon: -43.971 },
-      { iata: "UDI", nome: "Uberlândia (UDI)", lat: -18.882, lon: -48.225 },
-      { iata: "MOC", nome: "Montes Claros (MOC)", lat: -16.706, lon: -43.818 },
-      { iata: "VIX", nome: "Vitória (VIX)", lat: -20.258, lon: -40.286 },
-      { iata: "CWB", nome: "Curitiba (CWB)", lat: -25.528, lon: -49.175 },
-      { iata: "IGU", nome: "Foz do Iguaçu (IGU)", lat: -25.596, lon: -54.487 },
-      { iata: "LDB", nome: "Londrina (LDB)", lat: -23.333, lon: -51.130 },
-      { iata: "FLN", nome: "Florianópolis (FLN)", lat: -27.670, lon: -48.552 },
-      { iata: "NVT", nome: "Navegantes (NVT)", lat: -26.879, lon: -48.651 },
-      { iata: "POA", nome: "Porto Alegre (POA)", lat: -29.994, lon: -51.171 }
+      { iata: "SLZ", nome: "São Luís (SLZ)", lat: -2.585, lon: -44.234, hub: true },
+      { iata: "IMP", nome: "Imperatriz (IMP)", lat: -5.531, lon: -47.460, hub: false },
+      { iata: "THE", nome: "Teresina (THE)", lat: -5.059, lon: -42.823, hub: true },
+      { iata: "PHB", nome: "Parnaíba (PHB)", lat: -2.893, lon: -41.732, hub: false },
+      { iata: "FOR", nome: "Fortaleza (FOR)", lat: -3.776, lon: -38.532, hub: true },
+      { iata: "JDO", nome: "Juazeiro do Norte (JDO)", lat: -7.218, lon: -39.270, hub: false },
+      { iata: "JJD", nome: "Jericoacoara (JJD)", lat: -2.906, lon: -40.358, hub: false },
+      { iata: "MVF", nome: "Mossoró (MVF)", lat: -5.195, lon: -37.362, hub: false },
+      { iata: "NAT", nome: "Natal (NAT)", lat: -5.768, lon: -35.376, hub: true },
+      { iata: "BEL", nome: "Belém (BEL)", lat: -1.379, lon: -48.476, hub: true },
+      { iata: "MAB", nome: "Marabá (MAB)", lat: -5.368, lon: -49.138, hub: false },
+      { iata: "STM", nome: "Santarém (STM)", lat: -2.424, lon: -54.785, hub: false },
+      { iata: "REC", nome: "Recife (REC)", lat: -8.126, lon: -34.923, hub: true },
+      { iata: "PNZ", nome: "Petrolina (PNZ)", lat: -9.362, lon: -40.569, hub: false },
+      { iata: "JPA", nome: "João Pessoa (JPA)", lat: -7.145, lon: -34.948, hub: true },
+      { iata: "CPV", nome: "Campina Grande (CPV)", lat: -7.269, lon: -35.896, hub: false },
+      { iata: "MCZ", nome: "Maceió (MCZ)", lat: -9.510, lon: -35.791, hub: true },
+      { iata: "AJU", nome: "Aracaju (AJU)", lat: -10.984, lon: -37.070, hub: true },
+      { iata: "SSA", nome: "Salvador (SSA)", lat: -12.908, lon: -38.322, hub: true },
+      { iata: "IOS", nome: "Ilhéus (IOS)", lat: -14.815, lon: -39.033, hub: false },
+      { iata: "BPS", nome: "Porto Seguro (BPS)", lat: -16.438, lon: -39.080, hub: false },
+      { iata: "VDC", nome: "Vitória da Conquista (VDC)", lat: -14.907, lon: -40.914, hub: false },
+      { iata: "BRA", nome: "Barreiras (BRA)", lat: -12.078, lon: -45.008, hub: false },
+      { iata: "BSB", nome: "Brasília (BSB)", lat: -15.871, lon: -47.918, hub: true },
+      { iata: "GYN", nome: "Goiânia (GYN)", lat: -16.632, lon: -49.220, hub: true },
+      { iata: "PMW", nome: "Palmas (PMW)", lat: -10.291, lon: -48.357, hub: true },
+      { iata: "CGB", nome: "Cuiabá (CGB)", lat: -15.652, lon: -56.116, hub: true },
+      { iata: "CGR", nome: "Campo Grande (CGR)", lat: -20.468, lon: -54.672, hub: true },
+      { iata: "MAO", nome: "Manaus (MAO)", lat: -3.038, lon: -60.049, hub: true },
+      { iata: "PVH", nome: "Porto Velho (PVH)", lat: -8.709, lon: -63.902, hub: true },
+      { iata: "RBR", nome: "Rio Branco (RBR)", lat: -9.869, lon: -67.894, hub: true },
+      { iata: "MCP", nome: "Macapá (MCP)", lat: 0.050, lon: -51.072, hub: true },
+      { iata: "BVB", nome: "Boa Vista (BVB)", lat: 2.846, lon: -60.690, hub: true },
+      { iata: "SAO", nome: "São Paulo (GRU/CGH)", lat: -23.550, lon: -46.633, hub: true },
+      { iata: "VCP", nome: "Campinas (VCP)", lat: -23.007, lon: -47.134, hub: true },
+      { iata: "RAO", nome: "Ribeirão Preto (RAO)", lat: -21.134, lon: -47.774, hub: false },
+      { iata: "SJP", nome: "São José do Rio Preto (SJP)", lat: -20.816, lon: -49.406, hub: false },
+      { iata: "RIO", nome: "Rio de Janeiro (GIG/SDU)", lat: -22.906, lon: -43.172, hub: true },
+      { iata: "BHZ", nome: "Belo Horizonte (CNF)", lat: -19.624, lon: -43.971, hub: true },
+      { iata: "UDI", nome: "Uberlândia (UDI)", lat: -18.882, lon: -48.225, hub: false },
+      { iata: "MOC", nome: "Montes Claros (MOC)", lat: -16.706, lon: -43.818, hub: false },
+      { iata: "VIX", nome: "Vitória (VIX)", lat: -20.258, lon: -40.286, hub: true },
+      { iata: "CWB", nome: "Curitiba (CWB)", lat: -25.528, lon: -49.175, hub: true },
+      { iata: "IGU", nome: "Foz do Iguaçu (IGU)", lat: -25.596, lon: -54.487, hub: false },
+      { iata: "LDB", nome: "Londrina (LDB)", lat: -23.333, lon: -51.130, hub: false },
+      { iata: "FLN", nome: "Florianópolis (FLN)", lat: -27.670, lon: -48.552, hub: true },
+      { iata: "NVT", nome: "Navegantes (NVT)", lat: -26.879, lon: -48.651, hub: false },
+      { iata: "POA", nome: "Porto Alegre (POA)", lat: -29.994, lon: -51.171, hub: true }
     ];
 
     let listaMunicipiosIBGE = [];
@@ -379,17 +415,30 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    function encontrarAeroportoMaisProximo(lat, lon) {
-      let melhor = AEROPORTOS_BR[0];
+    // Retorna o aeroporto mais próximo E o hub comercial principal mais próximo (para tarifas mais baratas)
+    function encontrarAeroportosRegiao(lat, lon) {
+      let maisProximo = AEROPORTOS_BR[0];
       let menorDist = Infinity;
+
+      let hubProximo = AEROPORTOS_BR[0];
+      let menorDistHub = Infinity;
+
       for (const aero of AEROPORTOS_BR) {
         const d = distanciaHaversineKm(lat, lon, aero.lat, aero.lon);
         if (d < menorDist) {
           menorDist = d;
-          melhor = aero;
+          maisProximo = aero;
+        }
+        if (aero.hub && d < menorDistHub) {
+          menorDistHub = d;
+          hubProximo = aero;
         }
       }
-      return { ...melhor, distAeroKm: Math.round(menorDist * 1.2) };
+
+      return {
+        local: { ...maisProximo, distAeroKm: Math.round(menorDist * 1.2) },
+        hub: { ...hubProximo, distAeroKm: Math.round(menorDistHub * 1.2) }
+      };
     }
 
     function carregarMunicipiosIBGE() {
@@ -427,12 +476,22 @@
     }
 
     async function resolverMunicipioBrasil(textoDigitado) {
-      await carregarMunicipiosIBGE();
-
       const limpo = normalizarTexto(textoDigitado);
       const matchUF = limpo.match(/^(.+?)\s*[-/,]\s*([a-z]{2})$/);
       const cidadeBusca = matchUF ? matchUF[1].trim() : limpo;
       const ufBusca = matchUF ? matchUF[2].trim() : "";
+
+      // 1. Verifica primeiro na base instantânea de capitais e polos principais
+      const principal = PRINCIPAIS_CIDADES[cidadeBusca];
+      if (principal && (!ufBusca || normalizarTexto(principal.uf) === ufBusca)) {
+        return {
+          ...principal,
+          label: `${principal.nome} - ${principal.uf}`
+        };
+      }
+
+      // 2. Consulta todos os 5.570 municípios do IBGE
+      await carregarMunicipiosIBGE();
 
       let encontrado = null;
       if (ufBusca) {
@@ -512,18 +571,28 @@
       const nomeDestExibicao = munDest ? munDest.label : destinoRaw;
 
       let distKm = 420;
-      let aeroOrig = null;
-      let aeroDest = null;
+      let regiaoOrig = null;
+      let regiaoDest = null;
 
       if (munOrig && munDest) {
         const reta = distanciaHaversineKm(munOrig.lat, munOrig.lon, munDest.lat, munDest.lon);
         distKm = Math.max(20, Math.round(reta * 1.25));
-        aeroOrig = encontrarAeroportoMaisProximo(munOrig.lat, munOrig.lon);
-        aeroDest = encontrarAeroportoMaisProximo(munDest.lat, munDest.lon);
+        regiaoOrig = encontrarAeroportosRegiao(munOrig.lat, munOrig.lon);
+        regiaoDest = encontrarAeroportosRegiao(munDest.lat, munDest.lon);
       }
 
+      // Na origem usa o hub se o local for muito distante, senão o mais próximo
+      const aeroOrig = regiaoOrig
+        ? regiaoOrig.local.distAeroKm <= 60
+          ? regiaoOrig.local
+          : regiaoOrig.hub
+        : null;
+      const aeroDestLocal = regiaoDest ? regiaoDest.local : null;
+      const aeroDestHub = regiaoDest ? regiaoDest.hub : null;
+
       const iataO = aeroOrig ? aeroOrig.iata : "";
-      const iataD = aeroDest ? aeroDest.iata : "";
+      const iataD = aeroDestLocal ? aeroDestLocal.iata : "";
+      const hubDestIata = aeroDestHub ? aeroDestHub.iata : "";
 
       let apiData = null;
       if (iataO && iataD) {
@@ -533,6 +602,7 @@
             destino: nomeDestExibicao,
             origem_iata: iataO,
             destino_iata: iataD,
+            hub_destino_iata: hubDestIata,
             data
           });
           const res = await fetch(`${WORKER_URL}/buscar?${params.toString()}`);
@@ -587,8 +657,9 @@
         )
         .join("");
 
-      // 2. Card de Avião (Aviasales.com.br em BRL)
-      const aviasalesUrl = `https://www.aviasales.com.br/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL`;
+      // 2. Card de Avião (Domínio global aviasales.com com currency=BRL e locale=pt — sem Forbidden)
+      const aviasalesLocalUrl = `https://www.aviasales.com/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL&locale=pt`;
+      const aviasalesHubUrl = `https://www.aviasales.com/search/${iataO}${dia}${mes}${hubDestIata}1?marker=${TP_MARKER}&currency=BRL&locale=pt`;
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
 
       let aviaoHtml = "";
@@ -596,7 +667,7 @@
         aviaoHtml = `
           <div class="offer-item">
             <div class="offer-info">
-              <strong>Município não encontrado no IBGE</strong>
+              <strong>Município não encontrado</strong>
               <span>Verifique a grafia ou escolha uma cidade da lista sugerida.</span>
             </div>
           </div>`;
@@ -609,15 +680,13 @@
             </div>
           </div>`;
       } else if (voosOfertas.length > 0) {
-        const notaAeroOrig = aeroOrig.distAeroKm > 35 ? ` (via ${aeroOrig.nome})` : "";
-        const notaAeroDest = aeroDest.distAeroKm > 35 ? ` (via ${aeroDest.nome})` : "";
         aviaoHtml = voosOfertas
           .map(
             (v) => `
             <div class="offer-item">
               <div class="offer-info">
                 <strong>Cia ${v.cia} ${v.voo_numero ? `(${v.voo_numero})` : ""}</strong>
-                <span>${iataO}${notaAeroOrig} → ${iataD}${notaAeroDest} • ${v.paradas === 0 ? "Direto" : `${v.paradas} parada(s)`}</span>
+                <span>${v.origem_iata || iataO} → ${v.destino_iata || iataD} • ${v.paradas === 0 ? "Direto" : `${v.paradas} parada(s)`}</span>
               </div>
               <div class="offer-price">
                 <span class="val">${formatBRL(v.preco_brl)}</span>
@@ -630,13 +699,26 @@
         aviaoHtml = `
           <div class="offer-item">
             <div class="offer-info">
-              <strong>${aeroOrig.nome} → ${aeroDest.nome}</strong>
-              <span>Consulte tarifas em R$ para ${dia}/${mes}/${ano}</span>
+              <strong>${aeroOrig.nome} → ${aeroDestLocal.nome}</strong>
+              <span>Aeroporto mais próximo do destino</span>
             </div>
             <div class="offer-price">
-              <a href="${aviasalesUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar em R$ →</a>
+              <a href="${aviasalesLocalUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar em R$ →</a>
             </div>
           </div>`;
+
+        if (hubDestIata && hubDestIata !== iataD && hubDestIata !== iataO) {
+          aviaoHtml += `
+            <div class="offer-item">
+              <div class="offer-info">
+                <strong>${aeroOrig.nome} → ${aeroDestHub.nome}</strong>
+                <span>Hub regional (geralmente mais barato)</span>
+              </div>
+              <div class="offer-price">
+                <a href="${aviasalesHubUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar Hub →</a>
+              </div>
+            </div>`;
+        }
       }
 
       // 3. Card de Carro
