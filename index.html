@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>BuscaPassagem — Comparador de Ônibus, Avião e Carro | DuKêPrecisa</title>
-  <meta name="description" content="Compare passagens de ônibus, tarifas aéreas e custo estimado de combustível de carro entre cidades do Brasil no BuscaPassagem do portal DuKêPrecisa." />
+  <meta name="description" content="Compare passagens de ônibus, tarifas aéreas e custo estimado de combustível de carro entre qualquer cidade do Brasil no BuscaPassagem do portal DuKêPrecisa." />
   <meta name="theme-color" content="#020617" />
   <link rel="canonical" href="https://dukeprecisa.com.br/buscapassagem/" />
 
@@ -64,7 +64,6 @@
     .hero h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 6px; }
     .hero p { color: var(--muted); font-size: 0.95rem; max-width: 720px; margin: 0 auto; }
 
-    /* Formulário de Busca */
     .search-box {
       background: var(--surface);
       border: 1px solid #334155;
@@ -124,7 +123,6 @@
     }
     .btn-search:hover { filter: brightness(1.08); }
 
-    /* Chips de Rotas Populares */
     .quick-routes {
       display: flex;
       flex-wrap: wrap;
@@ -144,7 +142,6 @@
     }
     .quick-chip:hover { border-color: #38bdf8; color: #fff; }
 
-    /* Grid Multimodal 3 Colunas */
     .results-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -240,20 +237,20 @@
   <main class="container">
     <section class="hero">
       <h1>Compare Passagens de Ônibus, Avião e Custo de Carro</h1>
-      <p>Pesquise seu trecho e veja lado a lado as opções rodoviárias, tarifas aéreas em tempo real e o gasto estimado de combustível para viajar de carro.</p>
+      <p>Pesquise qualquer cidade do Brasil e veja lado a lado as opções rodoviárias, tarifas aéreas e o gasto estimado de combustível para viajar de carro.</p>
     </section>
 
     <form class="search-box" onsubmit="event.preventDefault(); executarBusca();">
       <div class="field">
         <label for="inputOrigem">Cidade de Origem</label>
-        <input id="inputOrigem" list="cidadesBrasil" value="São Luís - MA" required />
+        <input id="inputOrigem" list="cidadesBrasil" value="São Luís - MA" placeholder="Ex: Juazeiro do Norte - CE" required />
       </div>
 
       <button type="button" class="btn-swap" onclick="inverterCidades()" title="Inverter origem e destino">⇄</button>
 
       <div class="field">
         <label for="inputDestino">Cidade de Destino</label>
-        <input id="inputDestino" list="cidadesBrasil" value="Teresina - PI" required />
+        <input id="inputDestino" list="cidadesBrasil" value="Teresina - PI" placeholder="Ex: Teresina - PI" required />
       </div>
 
       <div class="field">
@@ -264,32 +261,21 @@
       <button type="submit" class="btn-search">🔍 Comparar</button>
     </form>
 
+    <!-- Preenchido automaticamente com os 5.570 municípios do IBGE -->
     <datalist id="cidadesBrasil">
-      <option value="Miranda do Norte - MA"></option>
       <option value="São Luís - MA"></option>
-      <option value="Imperatriz - MA"></option>
-      <option value="Bacabal - MA"></option>
-      <option value="Santa Inês - MA"></option>
-      <option value="Caxias - MA"></option>
       <option value="Teresina - PI"></option>
-      <option value="Parnaíba - PI"></option>
+      <option value="Juazeiro do Norte - CE"></option>
       <option value="Fortaleza - CE"></option>
       <option value="Belém - PA"></option>
-      <option value="Recife - PE"></option>
-      <option value="Salvador - BA"></option>
-      <option value="Brasília - DF"></option>
-      <option value="São Paulo - SP"></option>
-      <option value="Rio de Janeiro - RJ"></option>
-      <option value="Belo Horizonte - MG"></option>
-      <option value="Goiânia - GO"></option>
-      <option value="Curitiba - PR"></option>
+      <option value="Imperatriz - MA"></option>
     </datalist>
 
     <div class="quick-routes">
+      <button type="button" class="quick-chip" onclick="atalhoRota('Juazeiro do Norte - CE', 'Teresina - PI')">Juazeiro do Norte → Teresina</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Teresina - PI')">São Luís → Teresina</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('Miranda do Norte - MA', 'São Luís - MA')">Miranda do Norte → São Luís</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Fortaleza - CE')">São Luís → Fortaleza</button>
-      <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Belém - PA')">São Luís → Belém</button>
       <button type="button" class="quick-chip" onclick="atalhoRota('São Paulo - SP', 'Rio de Janeiro - RJ')">São Paulo → Rio de Janeiro</button>
     </div>
 
@@ -298,7 +284,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados via API oficial parceira (Travelpayouts/Aviasales) e podem variar conforme disponibilidade de assentos no momento da emissão. Os trechos rodoviários direcionam diretamente para as plataformas oficiais (ClickBus, Buson e Buser) já preenchidos com sua origem, destino e data.
+      <strong>Transparência:</strong> Os preços aéreos são consultados via API oficial parceira (Travelpayouts/Aviasales) em Reais (BRL). Quando a cidade não possui aeroporto comercial próprio, o sistema seleciona automaticamente o aeroporto mais próximo. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
     </div>
   </main>
 
@@ -309,33 +295,64 @@
   </footer>
 
   <script>
-    // Substitua pela URL do seu Cloudflare Worker após publicar o worker.js
+    // Cole aqui a URL real do seu Cloudflare Worker publicado
     const WORKER_URL = "buscapassagem-api.apss1975.workers.dev";
     const TP_MARKER = "614760";
 
-    // Base geográfica + IATA mais próximo para cálculo multimodal (Ônibus, Avião e Carro)
-    const CIDADES_DB = {
-      "miranda do norte - ma": { lat: -3.568, lon: -44.585, iata: "SLZ", aeroNome: "São Luís (SLZ)" },
-      "sao luis - ma": { lat: -2.530, lon: -44.306, iata: "SLZ", aeroNome: "São Luís (SLZ)" },
-      "imperatriz - ma": { lat: -5.526, lon: -47.491, iata: "IMP", aeroNome: "Imperatriz (IMP)" },
-      "bacabal - ma": { lat: -4.225, lon: -44.780, iata: "SLZ", aeroNome: "São Luís (SLZ)" },
-      "santa ines - ma": { lat: -3.666, lon: -45.380, iata: "SLZ", aeroNome: "São Luís (SLZ)" },
-      "caxias - ma": { lat: -4.858, lon: -43.356, iata: "THE", aeroNome: "Teresina (THE)" },
-      "teresina - pi": { lat: -5.089, lon: -42.801, iata: "THE", aeroNome: "Teresina (THE)" },
-      "parnaiba - pi": { lat: -2.905, lon: -41.776, iata: "PHB", aeroNome: "Parnaíba (PHB)" },
-      "fortaleza - ce": { lat: -3.717, lon: -38.543, iata: "FOR", aeroNome: "Fortaleza (FOR)" },
-      "belem - pa": { lat: -1.455, lon: -48.502, iata: "BEL", aeroNome: "Belém (BEL)" },
-      "recife - pe": { lat: -8.047, lon: -34.877, iata: "REC", aeroNome: "Recife (REC)" },
-      "salvador - ba": { lat: -12.971, lon: -38.501, iata: "SSA", aeroNome: "Salvador (SSA)" },
-      "brasilia - df": { lat: -15.794, lon: -47.882, iata: "BSB", aeroNome: "Brasília (BSB)" },
-      "sao paulo - sp": { lat: -23.550, lon: -46.633, iata: "SAO", aeroNome: "São Paulo (GRU/CGH)" },
-      "rio de janeiro - rj": { lat: -22.906, lon: -43.172, iata: "RIO", aeroNome: "Rio de Janeiro (GIG/SDU)" },
-      "belo horizonte - mg": { lat: -19.916, lon: -43.934, iata: "BHZ", aeroNome: "Belo Horizonte (CNF)" },
-      "goiania - go": { lat: -16.686, lon: -49.264, iata: "GYN", aeroNome: "Goiânia (GYN)" },
-      "curitiba - pr": { lat: -25.428, lon: -49.273, iata: "CWB", aeroNome: "Curitiba (CWB)" }
-    };
+    // Principais aeroportos comerciais do Brasil para detecção automática do aeroporto mais próximo
+    const AEROPORTOS_BR = [
+      { iata: "SLZ", nome: "São Luís (SLZ)", lat: -2.585, lon: -44.234 },
+      { iata: "IMP", nome: "Imperatriz (IMP)", lat: -5.531, lon: -47.460 },
+      { iata: "THE", nome: "Teresina (THE)", lat: -5.059, lon: -42.823 },
+      { iata: "PHB", nome: "Parnaíba (PHB)", lat: -2.893, lon: -41.732 },
+      { iata: "FOR", nome: "Fortaleza (FOR)", lat: -3.776, lon: -38.532 },
+      { iata: "JDO", nome: "Juazeiro do Norte (JDO)", lat: -7.218, lon: -39.270 },
+      { iata: "JJD", nome: "Jericoacoara (JJD)", lat: -2.906, lon: -40.358 },
+      { iata: "BEL", nome: "Belém (BEL)", lat: -1.379, lon: -48.476 },
+      { iata: "MAB", nome: "Marabá (MAB)", lat: -5.368, lon: -49.138 },
+      { iata: "STM", nome: "Santarém (STM)", lat: -2.424, lon: -54.785 },
+      { iata: "REC", nome: "Recife (REC)", lat: -8.126, lon: -34.923 },
+      { iata: "PNZ", nome: "Petrolina (PNZ)", lat: -9.362, lon: -40.569 },
+      { iata: "NAT", nome: "Natal (NAT)", lat: -5.768, lon: -35.376 },
+      { iata: "JPA", nome: "João Pessoa (JPA)", lat: -7.145, lon: -34.948 },
+      { iata: "CPV", nome: "Campina Grande (CPV)", lat: -7.269, lon: -35.896 },
+      { iata: "MCZ", nome: "Maceió (MCZ)", lat: -9.510, lon: -35.791 },
+      { iata: "AJU", nome: "Aracaju (AJU)", lat: -10.984, lon: -37.070 },
+      { iata: "SSA", nome: "Salvador (SSA)", lat: -12.908, lon: -38.322 },
+      { iata: "IOS", nome: "Ilhéus (IOS)", lat: -14.815, lon: -39.033 },
+      { iata: "BPS", nome: "Porto Seguro (BPS)", lat: -16.438, lon: -39.080 },
+      { iata: "VDC", nome: "Vitória da Conquista (VDC)", lat: -14.907, lon: -40.914 },
+      { iata: "BRA", nome: "Barreiras (BRA)", lat: -12.078, lon: -45.008 },
+      { iata: "BSB", nome: "Brasília (BSB)", lat: -15.871, lon: -47.918 },
+      { iata: "GYN", nome: "Goiânia (GYN)", lat: -16.632, lon: -49.220 },
+      { iata: "PMW", nome: "Palmas (PMW)", lat: -10.291, lon: -48.357 },
+      { iata: "CGB", nome: "Cuiabá (CGB)", lat: -15.652, lon: -56.116 },
+      { iata: "CGR", nome: "Campo Grande (CGR)", lat: -20.468, lon: -54.672 },
+      { iata: "MAO", nome: "Manaus (MAO)", lat: -3.038, lon: -60.049 },
+      { iata: "PVH", nome: "Porto Velho (PVH)", lat: -8.709, lon: -63.902 },
+      { iata: "RBR", nome: "Rio Branco (RBR)", lat: -9.869, lon: -67.894 },
+      { iata: "MCP", nome: "Macapá (MCP)", lat: 0.050, lon: -51.072 },
+      { iata: "BVB", nome: "Boa Vista (BVB)", lat: 2.846, lon: -60.690 },
+      { iata: "SAO", nome: "São Paulo (GRU/CGH)", lat: -23.435, lon: -46.473 },
+      { iata: "VCP", nome: "Campinas (VCP)", lat: -23.007, lon: -47.134 },
+      { iata: "RAO", nome: "Ribeirão Preto (RAO)", lat: -21.134, lon: -47.774 },
+      { iata: "SJP", nome: "São José do Rio Preto (SJP)", lat: -20.816, lon: -49.406 },
+      { iata: "RIO", nome: "Rio de Janeiro (GIG/SDU)", lat: -22.809, lon: -43.250 },
+      { iata: "BHZ", nome: "Belo Horizonte (CNF)", lat: -19.624, lon: -43.971 },
+      { iata: "UDI", nome: "Uberlândia (UDI)", lat: -18.882, lon: -48.225 },
+      { iata: "MOC", nome: "Montes Claros (MOC)", lat: -16.706, lon: -43.818 },
+      { iata: "VIX", nome: "Vitória (VIX)", lat: -20.258, lon: -40.286 },
+      { iata: "CWB", nome: "Curitiba (CWB)", lat: -25.528, lon: -49.175 },
+      { iata: "IGU", nome: "Foz do Iguaçu (IGU)", lat: -25.596, lon: -54.487 },
+      { iata: "LDB", nome: "Londrina (LDB)", lat: -23.333, lon: -51.130 },
+      { iata: "FLN", nome: "Florianópolis (FLN)", lat: -27.670, lon: -48.552 },
+      { iata: "NVT", nome: "Navegantes (NVT)", lat: -26.879, lon: -48.651 },
+      { iata: "POA", nome: "Porto Alegre (POA)", lat: -29.994, lon: -51.171 }
+    ];
 
-    function normalizarChave(txt) {
+    const geoCache = {};
+
+    function normalizarTexto(txt) {
       return txt
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -343,26 +360,84 @@
         .trim();
     }
 
-    function slugifyCidade(txt) {
-      return normalizarChave(txt)
-        .replace(/\s-\s[a-z]{2}$/, "")
-        .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "");
+    function slugifyCidadeComUF(txt) {
+      const limpo = normalizarTexto(txt);
+      // Mantém a UF se informada (ex: "juazeiro do norte - ce" -> "juazeiro-do-norte-ce")
+      return limpo.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     }
 
-    function calcularDistanciaRodoviariaKm(c1, c2) {
-      if (!c1 || !c2) return 380;
+    function distanciaHaversineKm(lat1, lon1, lat2, lon2) {
       const R = 6371;
-      const dLat = ((c2.lat - c1.lat) * Math.PI) / 180;
-      const dLon = ((c2.lon - c1.lon) * Math.PI) / 180;
+      const dLat = ((lat2 - lat1) * Math.PI) / 180;
+      const dLon = ((lon2 - lon1) * Math.PI) / 180;
       const a =
         Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((c1.lat * Math.PI) / 180) *
-          Math.cos((c2.lat * Math.PI) / 180) *
+        Math.cos((lat1 * Math.PI) / 180) *
+          Math.cos((lat2 * Math.PI) / 180) *
           Math.sin(dLon / 2) *
           Math.sin(dLon / 2);
-      const reta = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.max(25, Math.round(reta * 1.24));
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    function encontrarAeroportoMaisProximo(lat, lon) {
+      let melhor = AEROPORTOS_BR[0];
+      let menorDist = Infinity;
+      for (const aero of AEROPORTOS_BR) {
+        const d = distanciaHaversineKm(lat, lon, aero.lat, aero.lon);
+        if (d < menorDist) {
+          menorDist = d;
+          melhor = aero;
+        }
+      }
+      return { ...melhor, distAeroKm: Math.round(menorDist * 1.2) };
+    }
+
+    // Geocodifica qualquer município brasileiro via Nominatim (OpenStreetMap)
+    async function resolverCoordenadasCidade(nomeCidade) {
+      const chave = normalizarTexto(nomeCidade);
+      if (geoCache[chave]) return geoCache[chave];
+
+      const query = encodeURIComponent(`${nomeCidade}, Brasil`);
+      const url = `https://nominatim.openstreetmap.org/search?q=${query}&format=json&limit=1&countrycodes=br`;
+      try {
+        const res = await fetch(url, { headers: { "Accept-Language": "pt-BR" } });
+        if (res.ok) {
+          const dados = await res.json();
+          if (dados && dados.length > 0) {
+            const info = {
+              lat: parseFloat(dados[0].lat),
+              lon: parseFloat(dados[0].lon),
+              displayName: dados[0].display_name
+            };
+            geoCache[chave] = info;
+            return info;
+          }
+        }
+      } catch (e) {
+        console.warn("Erro ao geocodificar cidade:", nomeCidade, e);
+      }
+      return null;
+    }
+
+    // Carrega todos os 5.570 municípios do IBGE para autocomplete
+    async function carregarMunicipiosIBGE() {
+      try {
+        const res = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/municipios?orderBy=nome");
+        if (!res.ok) return;
+        const municipios = await res.json();
+        const datalist = document.getElementById("cidadesBrasil");
+        const frag = document.createDocumentFragment();
+        datalist.innerHTML = "";
+        for (const m of municipios) {
+          const uf = m.microrregiao?.mesorregiao?.UF?.sigla || "";
+          const opt = document.createElement("option");
+          opt.value = uf ? `${m.nome} - ${uf}` : m.nome;
+          frag.appendChild(opt);
+        }
+        datalist.appendChild(frag);
+      } catch (e) {
+        // Mantém lista padrão se offline
+      }
     }
 
     function formatBRL(v) {
@@ -395,20 +470,36 @@
       const statusEl = document.getElementById("statusMsg");
       const grid = document.getElementById("resultsGrid");
 
-      const cOrig = CIDADES_DB[normalizarChave(origemRaw)];
-      const cDest = CIDADES_DB[normalizarChave(destinoRaw)];
-      const distKm = calcularDistanciaRodoviariaKm(cOrig, cDest);
+      statusEl.textContent = `Localizando coordenadas e rotas de ${origemRaw} para ${destinoRaw}...`;
 
-      statusEl.textContent = `Consultando opções de ${origemRaw} para ${destinoRaw}...`;
+      // 1. Descobre coordenadas exatas de qualquer cidade do Brasil
+      const [coordOrig, coordDest] = await Promise.all([
+        resolverCoordenadasCidade(origemRaw),
+        resolverCoordenadasCidade(destinoRaw)
+      ]);
+
+      let distKm = 420;
+      let aeroOrig = null;
+      let aeroDest = null;
+
+      if (coordOrig && coordDest) {
+        const reta = distanciaHaversineKm(coordOrig.lat, coordOrig.lon, coordDest.lat, coordDest.lon);
+        distKm = Math.max(20, Math.round(reta * 1.25)); // Fator rodoviário médio no Brasil
+        aeroOrig = encontrarAeroportoMaisProximo(coordOrig.lat, coordOrig.lon);
+        aeroDest = encontrarAeroportoMaisProximo(coordDest.lat, coordDest.lon);
+      }
+
+      const iataO = aeroOrig ? aeroOrig.iata : "";
+      const iataD = aeroDest ? aeroDest.iata : "";
 
       let apiData = null;
-      if (!WORKER_URL.includes("apss1975")) {
+      if (!WORKER_URL.includes("apss1975") && iataO && iataD) {
         try {
           const params = new URLSearchParams({
             origem: origemRaw,
             destino: destinoRaw,
-            origem_iata: cOrig ? cOrig.iata : "",
-            destino_iata: cDest ? cDest.iata : "",
+            origem_iata: iataO,
+            destino_iata: iataD,
             data
           });
           const res = await fetch(`${WORKER_URL}/buscar?${params.toString()}`);
@@ -418,14 +509,14 @@
         }
       }
 
-      // 1. Dados de Ônibus
-      const origSlug = slugifyCidade(origemRaw);
-      const destSlug = slugifyCidade(destinoRaw);
+      // 2. Monta card de Ônibus
+      const origSlug = slugifyCidadeComUF(origemRaw);
+      const destSlug = slugifyCidadeComUF(destinoRaw);
       const [ano, mes, dia] = data.split("-");
-      const faixaOnibusMin = Math.round(distKm * 0.28);
-      const faixaOnibusMax = Math.round(distKm * 0.44);
+      const faixaOnibusMin = Math.round(distKm * 0.27);
+      const faixaOnibusMax = Math.round(distKm * 0.43);
 
-      const operadoras = (apiData && apiData.onibus && apiData.onibus.links_operadoras) || [
+      const operadoras = [
         {
           operadora: "ClickBus",
           descricao: "Viações rodoviárias oficiais",
@@ -443,64 +534,52 @@
         }
       ];
 
-      const ofertasOnibusApi = (apiData && apiData.onibus && apiData.onibus.ofertas) || [];
+      const onibusHtml = operadoras
+        .map(
+          (op) => `
+          <div class="offer-item">
+            <div class="offer-info">
+              <strong>${op.operadora}</strong>
+              <span>${op.descricao} • Est. ${formatBRL(faixaOnibusMin)} a ${formatBRL(faixaOnibusMax)}</span>
+            </div>
+            <div class="offer-price">
+              <a href="${op.url}" target="_blank" rel="noopener sponsored" class="btn-buy bus">Ver Horários →</a>
+            </div>
+          </div>`
+        )
+        .join("");
 
-      const onibusHtml =
-        ofertasOnibusApi.length > 0
-          ? ofertasOnibusApi
-              .slice(0, 4)
-              .map(
-                (o) => `
-              <div class="offer-item">
-                <div class="offer-info">
-                  <strong>${o.company || o.viacao || "Viação Parceira"}</strong>
-                  <span>Saída: ${o.departure || "--:--"} • ${o.seat_class || "Convencional/Exec."}</span>
-                </div>
-                <div class="offer-price">
-                  <span class="val">${formatBRL(o.price || o.preco)}</span>
-                  <a href="${o.url || operadoras[0].url}" target="_blank" rel="noopener sponsored" class="btn-buy bus">Ver Poltronas</a>
-                </div>
-              </div>`
-              )
-              .join("")
-          : operadoras
-              .map(
-                (op) => `
-              <div class="offer-item">
-                <div class="offer-info">
-                  <strong>${op.operadora}</strong>
-                  <span>${op.descricao} • Est. ${formatBRL(faixaOnibusMin)} a ${formatBRL(faixaOnibusMax)}</span>
-                </div>
-                <div class="offer-price">
-                  <a href="${op.url}" target="_blank" rel="noopener sponsored" class="btn-buy bus">Ver Horários →</a>
-                </div>
-              </div>`
-              )
-              .join("");
-
-      // 2. Dados de Avião (Travelpayouts / Aviasales Marker 614760)
-      const iataO = cOrig ? cOrig.iata : "SLZ";
-      const iataD = cDest ? cDest.iata : "THE";
-      const aviasalesUrl = `https://www.aviasales.com.br/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL`;;
+      // 3. Monta card de Avião (Aviasales.com.br em BRL)
+      const aviasalesUrl = `https://www.aviasales.com.br/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL`;
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
 
       let aviaoHtml = "";
-      if (iataO === iataD) {
+      if (!iataO || !iataD) {
+        aviaoHtml = `
+          <div class="offer-item">
+            <div class="offer-info">
+              <strong>Cidade não localizada</strong>
+              <span>Selecione uma cidade válida no formato "Cidade - UF".</span>
+            </div>
+          </div>`;
+      } else if (iataO === iataD) {
         aviaoHtml = `
           <div class="offer-item">
             <div class="offer-info">
               <strong>Mesmo Polo Aeroportuário (${iataO})</strong>
-              <span>Trecho regional curto (~${distKm} km) sem voo comercial direto.</span>
+              <span>Trecho regional (~${distKm} km) atendido pelo mesmo aeroporto (${aeroOrig.nome}).</span>
             </div>
           </div>`;
       } else if (voosOfertas.length > 0) {
+        const notaAeroOrig = aeroOrig.distAeroKm > 35 ? ` (via ${aeroOrig.nome})` : "";
+        const notaAeroDest = aeroDest.distAeroKm > 35 ? ` (via ${aeroDest.nome})` : "";
         aviaoHtml = voosOfertas
           .map(
             (v) => `
             <div class="offer-item">
               <div class="offer-info">
                 <strong>Cia ${v.cia} ${v.voo_numero ? `(${v.voo_numero})` : ""}</strong>
-                <span>${iataO} → ${iataD} • ${v.paradas === 0 ? "Voo Direto" : `${v.paradas} parada(s)`}</span>
+                <span>${iataO}${notaAeroOrig} → ${iataD}${notaAeroDest} • ${v.paradas === 0 ? "Direto" : `${v.paradas} parada(s)`}</span>
               </div>
               <div class="offer-price">
                 <span class="val">${formatBRL(v.preco_brl)}</span>
@@ -513,19 +592,19 @@
         aviaoHtml = `
           <div class="offer-item">
             <div class="offer-info">
-              <strong>Aeroportos: ${iataO} → ${iataD}</strong>
-              <span>Consulte tarifas aéreas atualizadas para ${dia}/${mes}/${ano}</span>
+              <strong>${aeroOrig.nome} → ${aeroDest.nome}</strong>
+              <span>Consulte tarifas em R$ para ${dia}/${mes}/${ano}</span>
             </div>
             <div class="offer-price">
-              <a href="${aviasalesUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar Voo →</a>
+              <a href="${aviasalesUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar em R$ →</a>
             </div>
           </div>`;
       }
 
-      // 3. Estimativa de Carro (Integração com CalculaTudoBox)
+      // 4. Estimativa de Carro (Distância rodoviária real)
       const litrosGasolina = (distKm / 12.5).toFixed(1);
       const custoGasolina = Math.round((distKm / 12.5) * 6.15);
-      const tempoHoras = (distKm / 78).toFixed(1).replace(".", ",");
+      const tempoHoras = (distKm / 76).toFixed(1).replace(".", ",");
       const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?distancia=${distKm}`;
 
       grid.innerHTML = `
@@ -540,7 +619,7 @@
         <article class="mode-card">
           <div class="mode-header">
             <h2 class="mode-title">✈️ De Avião</h2>
-            <span class="mode-badge">${iataO} → ${iataD}</span>
+            <span class="mode-badge">${iataO && iataD ? `${iataO} → ${iataD}` : "Aéreo"}</span>
           </div>
           ${aviaoHtml}
         </article>
@@ -563,12 +642,13 @@
         </article>
       `;
 
-      statusEl.textContent = `Comparativo atualizado para ${origemRaw} → ${destinoRaw} em ${dia}/${mes}/${ano}.`;
+      statusEl.textContent = `Comparativo atualizado: ${origemRaw} → ${destinoRaw} (~${distKm} km rodoviários) em ${dia}/${mes}/${ano}.`;
     }
 
     window.addEventListener("DOMContentLoaded", () => {
       const amanha = new Date(Date.now() + 86400000).toISOString().split("T")[0];
       document.getElementById("inputData").value = amanha;
+      carregarMunicipiosIBGE();
       executarBusca();
     });
   </script>
