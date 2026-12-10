@@ -175,7 +175,7 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
-    /* Mini-mapa ampliado com contorno fiel do Brasil e Zoom animado */
+    /* Mini-mapa ampliado com contorno fiel do Brasil e Zoom interativo */
     .route-map-box {
       background: radial-gradient(circle at 50% 45%, #0c1936 0%, #020617 100%);
       border: 1px solid #1e293b;
@@ -190,18 +190,25 @@
       height: 100%;
       display: block;
     }
-    .map-zoom-tag {
+    .btn-map-zoom {
       position: absolute;
       top: 8px;
       right: 8px;
-      background: rgba(2, 6, 23, 0.78);
-      border: 1px solid #334155;
-      color: #94a3b8;
-      font-size: 0.67rem;
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      font-size: 0.69rem;
       font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 6px;
-      pointer-events: none;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      z-index: 2;
+      transition: border-color 0.2s, background 0.2s, color 0.2s;
+    }
+    .btn-map-zoom:hover {
+      border-color: #38bdf8;
+      background: #1e293b;
+      color: #ffffff;
     }
     .route-dash-anim {
       animation: dashFlow 1.6s linear infinite;
@@ -587,7 +594,6 @@
         pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
       }
 
-      // Ícone do veículo corrigido (avião comercial limpo, sem ficar de cabeça para baixo)
       let veiculoSvg = "";
       let rotateAttr = "0";
       if (modal === "plane") {
@@ -596,10 +602,8 @@
         const flipX = indoParaEsquerda ? "scale(-1, 1)" : "scale(1, 1)";
         veiculoSvg = `
           <g transform="${flipX}">
-            <!-- Fuselagem e nariz apontando para +X -->
             <path d="M 11 0 C 11 -1.3 8.5 -2 5 -2 L -7 -1.6 L -10 -5.2 L -11.5 -5.2 L -9.6 -0.8 L -11 0 L -9.6 0.8 L -11.5 5.2 L -10 5.2 L -7 1.6 L 5 2 C 8.5 2 11 1.3 11 0 Z"
                   fill="#ffffff" stroke="#020617" stroke-width="0.6" stroke-linejoin="round" />
-            <!-- Asas principais -->
             <path d="M 1.5 -1.6 L -3.5 -9.5 L -5.5 -9.5 L -2.2 -1.6 Z"
                   fill="#e0f2fe" stroke="#020617" stroke-width="0.5" stroke-linejoin="round" />
             <path d="M 1.5 1.6 L -3.5 9.5 L -5.5 9.5 L -2.2 1.6 Z"
@@ -617,13 +621,27 @@
       const alignDest = pDest.x > zoomBox.x + zoomBox.w * 0.72 ? "end" : "start";
       const offsetDestX = alignDest === "end" ? -8 * s : 8 * s;
 
+      const fullVb = "0 0 400 420";
       const targetVb = `${zoomBox.x.toFixed(1)} ${zoomBox.y.toFixed(1)} ${zoomBox.w.toFixed(1)} ${zoomBox.h.toFixed(1)}`;
       const zoomPercent = Math.round((400 / zoomBox.w) * 100);
 
       return `
         <div class="route-map-box">
-          <span class="map-zoom-tag">Brasil • Zoom ${zoomPercent}%</span>
-          <svg class="anim-brasil-svg" viewBox="0 0 400 420" data-target-vb="${targetVb}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa do Brasil com zoom animado na rota">
+          <button type="button"
+                  class="btn-map-zoom"
+                  onclick="alternarZoomMapa('${uid}_svg', this)"
+                  title="Alternar entre Brasil inteiro e zoom na rota">
+            🇧🇷 Ver Brasil Inteiro
+          </button>
+          <svg id="${uid}_svg"
+               class="anim-brasil-svg"
+               viewBox="${fullVb}"
+               data-full-vb="${fullVb}"
+               data-target-vb="${targetVb}"
+               data-zoom-pct="${zoomPercent}"
+               data-mode="zoom"
+               preserveAspectRatio="xMidYMid meet"
+               aria-label="Mapa do Brasil com zoom animado na rota">
             <!-- Contorno Fiel do Brasil -->
             <path d="${BRASIL_SVG_PATH}"
                   fill="rgba(30, 41, 59, 0.72)"
@@ -663,35 +681,62 @@
       `;
     }
 
+    function interpolarViewBoxSVG(svg, fromVbStr, toVbStr, duracaoMs = 850) {
+      const [sx, sy, sw, sh] = fromVbStr.split(" ").map(Number);
+      const [tx, ty, tw, th] = toVbStr.split(" ").map(Number);
+      let inicio = null;
+
+      function passo(timestamp) {
+        if (!inicio) inicio = timestamp;
+        const progresso = Math.min(1, (timestamp - inicio) / duracaoMs);
+        const ease = 1 - Math.pow(1 - progresso, 3);
+
+        const cx = sx + (tx - sx) * ease;
+        const cy = sy + (ty - sy) * ease;
+        const cw = sw + (tw - sw) * ease;
+        const ch = sh + (th - sh) * ease;
+
+        svg.setAttribute("viewBox", `${cx.toFixed(2)} ${cy.toFixed(2)} ${cw.toFixed(2)} ${ch.toFixed(2)}`);
+
+        if (progresso < 1) {
+          requestAnimationFrame(passo);
+        }
+      }
+
+      requestAnimationFrame(passo);
+    }
+
+    function alternarZoomMapa(svgId, btnEl) {
+      const svg = document.getElementById(svgId);
+      if (!svg) return;
+
+      const atualVb = svg.getAttribute("viewBox") || svg.getAttribute("data-full-vb");
+      const fullVb = svg.getAttribute("data-full-vb");
+      const targetVb = svg.getAttribute("data-target-vb");
+      const zoomPct = svg.getAttribute("data-zoom-pct") || "150";
+      const modoAtual = svg.getAttribute("data-mode");
+
+      if (modoAtual === "zoom") {
+        svg.setAttribute("data-mode", "full");
+        btnEl.textContent = `🔍 Zoom na Rota (${zoomPct}%)`;
+        interpolarViewBoxSVG(svg, atualVb, fullVb, 750);
+      } else {
+        svg.setAttribute("data-mode", "zoom");
+        btnEl.textContent = "🇧🇷 Ver Brasil Inteiro";
+        interpolarViewBoxSVG(svg, atualVb, targetVb, 750);
+      }
+    }
+
     function animarZoomMapasBrasil() {
       const svgs = document.querySelectorAll(".anim-brasil-svg");
       svgs.forEach((svg) => {
-        const targetStr = svg.getAttribute("data-target-vb");
-        if (!targetStr) return;
-        const [tx, ty, tw, th] = targetStr.split(" ").map(Number);
+        const fullVb = svg.getAttribute("data-full-vb");
+        const targetVb = svg.getAttribute("data-target-vb");
+        if (!fullVb || !targetVb) return;
 
-        const sx = 0, sy = 0, sw = 400, sh = 420;
-        const duracaoMs = 1150;
-        let inicio = null;
-
-        function passo(timestamp) {
-          if (!inicio) inicio = timestamp;
-          const progresso = Math.min(1, (timestamp - inicio) / duracaoMs);
-          const ease = 1 - Math.pow(1 - progresso, 3);
-
-          const cx = sx + (tx - sx) * ease;
-          const cy = sy + (ty - sy) * ease;
-          const cw = sw + (tw - sw) * ease;
-          const ch = sh + (th - sh) * ease;
-
-          svg.setAttribute("viewBox", `${cx.toFixed(2)} ${cy.toFixed(2)} ${cw.toFixed(2)} ${ch.toFixed(2)}`);
-
-          if (progresso < 1) {
-            requestAnimationFrame(passo);
-          }
-        }
-
-        setTimeout(() => requestAnimationFrame(passo), 320);
+        setTimeout(() => {
+          interpolarViewBoxSVG(svg, fullVb, targetVb, 1150);
+        }, 320);
       });
     }
 
