@@ -144,7 +144,7 @@
 
     .results-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
       gap: 18px;
       margin-bottom: 24px;
     }
@@ -175,25 +175,39 @@
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
 
-    /* Mini-mapa animado da trajetória */
+    /* Mini-mapa ampliado com contorno fiel do Brasil e Zoom animado */
     .route-map-box {
-      background: radial-gradient(circle at center, #0b1326 0%, #020617 100%);
+      background: radial-gradient(circle at 50% 45%, #0c1936 0%, #020617 100%);
       border: 1px solid #1e293b;
-      border-radius: 12px;
-      padding: 6px 10px;
+      border-radius: 14px;
+      padding: 0;
       position: relative;
       overflow: hidden;
+      height: 185px;
     }
     .route-map-box svg {
       width: 100%;
-      height: 118px;
+      height: 100%;
       display: block;
+    }
+    .map-zoom-tag {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 0.67rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      pointer-events: none;
     }
     .route-dash-anim {
       animation: dashFlow 1.6s linear infinite;
     }
     @keyframes dashFlow {
-      to { stroke-dashoffset: -16; }
+      to { stroke-dashoffset: -18; }
     }
     .pulse-dot {
       animation: pulseRing 1.8s ease-out infinite;
@@ -201,8 +215,8 @@
       transform-origin: center;
     }
     @keyframes pulseRing {
-      0% { transform: scale(0.8); opacity: 0.9; }
-      100% { transform: scale(2.2); opacity: 0; }
+      0% { transform: scale(0.8); opacity: 0.95; }
+      100% { transform: scale(2.4); opacity: 0; }
     }
 
     .offer-item {
@@ -326,6 +340,23 @@
 
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
+
+    // Contorno detalhado do Brasil (coordenadas geográficas lon/lat convertidas para viewBox 400x420)
+    const BRASIL_GEO_COORDS = [
+      [-60.6, 5.2], [-59.8, 4.5], [-58.5, 1.5], [-56.0, 2.2], [-54.0, 2.4],
+      [-52.0, 4.3], [-51.0, 3.8], [-50.0, 1.2], [-48.5, 0.2], [-48.0, -1.2],
+      [-46.0, -1.0], [-44.2, -2.5], [-41.8, -2.8], [-38.5, -3.7], [-35.2, -5.2],
+      [-34.8, -7.1], [-34.9, -8.1], [-35.7, -9.6], [-37.0, -10.9], [-38.5, -13.0],
+      [-39.0, -15.0], [-39.1, -17.8], [-40.3, -20.3], [-41.0, -22.0], [-43.2, -23.0],
+      [-46.3, -24.0], [-48.5, -25.8], [-48.6, -27.7], [-49.7, -29.3], [-51.2, -30.5],
+      [-52.3, -32.2], [-53.4, -33.7], [-54.5, -32.5], [-55.8, -30.9], [-57.6, -30.2],
+      [-56.5, -28.5], [-54.6, -27.2], [-53.8, -26.2], [-54.6, -25.5], [-54.2, -24.0],
+      [-55.5, -22.5], [-57.9, -22.1], [-57.8, -19.5], [-58.3, -17.5], [-60.3, -16.2],
+      [-60.5, -14.0], [-62.5, -13.1], [-65.3, -11.9], [-65.4, -10.3], [-67.1, -9.8],
+      [-69.5, -10.9], [-70.6, -11.0], [-73.2, -9.4], [-73.9, -7.5], [-72.8, -5.5],
+      [-70.0, -4.2], [-69.4, -2.0], [-67.0, -1.8], [-67.2, 1.2], [-66.8, 2.2],
+      [-64.5, 2.1], [-63.5, 3.8], [-61.8, 4.5], [-60.6, 5.2]
+    ];
 
     const PRINCIPAIS_CIDADES = {
       "sao paulo": { id: 3550308, nome: "São Paulo", uf: "SP", lat: -23.5505, lon: -46.6333 },
@@ -467,22 +498,77 @@
       };
     }
 
-    // Projeta coordenadas reais (lat/lon) no mini-mapa SVG do Brasil (viewBox 0 0 300 120)
-    function projetarNoMapaBrasil(lat, lon) {
-      // Bounding box Brasil: lon [-74, -34], lat [5.5, -34]
-      const x = 68 + ((lon - -74) / (-34 - -74)) * 164;
-      const y = 10 + ((5.5 - lat) / (5.5 - -34)) * 100;
+    // Projeta coordenadas reais (lat/lon) no espaço 400x420 do mapa fiel do Brasil
+    function projetarBrasil400(lat, lon) {
+      // Lon [-74.5 .. -34.0] -> x [15 .. 385]
+      // Lat [5.5 .. -34.0] -> y [15 .. 405]
+      const x = 15 + ((lon - -74.5) / (-34.0 - -74.5)) * 370;
+      const y = 15 + ((5.5 - lat) / (5.5 - -34.0)) * 390;
       return {
-        x: Math.max(24, Math.min(276, Number(x.toFixed(1)))),
-        y: Math.max(14, Math.min(106, Number(y.toFixed(1))))
+        x: Number(x.toFixed(1)),
+        y: Number(y.toFixed(1))
       };
     }
 
-    // Gera o SVG animado específico para cada modal ('bus', 'plane', 'car')
+    const BRASIL_SVG_PATH = (() => {
+      return (
+        "M " +
+        BRASIL_GEO_COORDS.map(([lon, lat]) => {
+          const p = projetarBrasil400(lat, lon);
+          return `${p.x} ${p.y}`;
+        }).join(" L ") +
+        " Z"
+      );
+    })();
+
+    // Calcula o retângulo de zoom (viewBox) enquadrando Origem e Destino com folga
+    function calcularViewBoxZoom(pOrig, pDest) {
+      const minX = Math.min(pOrig.x, pDest.x);
+      const maxX = Math.max(pOrig.x, pDest.x);
+      const minY = Math.min(pOrig.y, pDest.y);
+      const maxY = Math.max(pOrig.y, pDest.y);
+
+      const dx = maxX - minX;
+      const dy = maxY - minY;
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+
+      // Garante um tamanho mínimo de janela para rotas curtas (ex: Miranda do Norte -> São Luís)
+      const baseSpan = Math.max(dx * 2.1, dy * 2.6, 85);
+      // Proporção do container (~340px largura x 185px altura -> aspect ~1.84)
+      const aspect = 1.84;
+      let targetW = Math.min(400, Math.max(130, baseSpan * aspect * 0.72));
+      let targetH = targetW / aspect;
+
+      if (targetH > 420) {
+        targetH = 420;
+        targetW = targetH * aspect;
+      }
+
+      let vx = cx - targetW / 2;
+      let vy = cy - targetH / 2;
+
+      vx = Math.max(0, Math.min(400 - targetW, vx));
+      vy = Math.max(0, Math.min(420 - targetH, vy));
+
+      return {
+        x: vx,
+        y: vy,
+        w: targetW,
+        h: targetH,
+        scaleFactor: targetW / 400
+      };
+    }
+
+    // Gera o SVG do mapa do Brasil pronto para receber o Zoom animado
     function gerarMapaTrajetoriaSVG(modal, pOrig, pDest, labelOrig, labelDest) {
       const uid = `${modal}_${Math.floor(Math.random() * 100000)}`;
       const cor = modal === "plane" ? "#38bdf8" : modal === "bus" ? "#10b981" : "#f59e0b";
-      const duracao = modal === "plane" ? "2.6s" : modal === "car" ? "3.8s" : "4.6s";
+      const duracao = modal === "plane" ? "2.4s" : modal === "car" ? "3.6s" : "4.4s";
+
+      const zoomBox = calcularViewBoxZoom(pOrig, pDest);
+      // Escala os ícones e textos inversamente ao zoom para ficarem nítidos e bem proporcionais
+      const s = Math.max(0.38, Math.min(0.95, zoomBox.scaleFactor * 1.15));
 
       const dx = pDest.x - pOrig.x;
       const dy = pDest.y - pOrig.y;
@@ -492,72 +578,75 @@
 
       let pathD = "";
       if (modal === "plane") {
-        // Arco aéreo elevado
-        const arco = Math.min(34, Math.max(14, distPx * 0.25));
+        const arco = Math.min(45, Math.max(14, distPx * 0.25));
         const cx = ((pOrig.x + pDest.x) / 2 + nx * arco).toFixed(1);
-        const cy = ((pOrig.y + pDest.y) / 2 - Math.abs(ny * arco) - 10).toFixed(1);
+        const cy = ((pOrig.y + pDest.y) / 2 - Math.abs(ny * arco) - 10 * s).toFixed(1);
         pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
       } else if (modal === "bus") {
-        // Trajeto rodoviário com curvas intermunicipais
-        const c1x = (pOrig.x + dx * 0.33 + nx * 12).toFixed(1);
-        const c1y = (pOrig.y + dy * 0.33 + ny * 12).toFixed(1);
-        const c2x = (pOrig.x + dx * 0.66 - nx * 12).toFixed(1);
-        const c2y = (pOrig.y + dy * 0.66 - ny * 12).toFixed(1);
+        const onda = 10 * s;
+        const c1x = (pOrig.x + dx * 0.33 + nx * onda).toFixed(1);
+        const c1y = (pOrig.y + dy * 0.33 + ny * onda).toFixed(1);
+        const c2x = (pOrig.x + dx * 0.66 - nx * onda).toFixed(1);
+        const c2y = (pOrig.y + dy * 0.66 - ny * onda).toFixed(1);
         pathD = `M ${pOrig.x} ${pOrig.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${pDest.x} ${pDest.y}`;
       } else {
-        // Trajeto rodoviário direto com leve curvatura de rodovia
-        const cx = ((pOrig.x + pDest.x) / 2 - nx * 9).toFixed(1);
-        const cy = ((pOrig.y + pDest.y) / 2 - ny * 9).toFixed(1);
+        const curva = 8 * s;
+        const cx = ((pOrig.x + pDest.x) / 2 - nx * curva).toFixed(1);
+        const cy = ((pOrig.y + pDest.y) / 2 - ny * curva).toFixed(1);
         pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
       }
 
-      // Ícone vetorial do veículo que percorre o path
       let veiculoSvg = "";
       if (modal === "plane") {
-        veiculoSvg = `<path d="M-6,-2 L2,-2 L6,-6 L8,-6 L5,-1 L9,0 L5,1 L8,6 L6,6 L2,2 L-6,2 L-8,4 L-9,4 L-7,0 L-9,-4 L-8,-4 Z" fill="#ffffff" stroke="${cor}" stroke-width="0.7"/>`;
+        veiculoSvg = `<path d="M-8,-2.5 L2.5,-2.5 L8,-8 L10.5,-8 L6.5,-1.5 L12,0 L6.5,1.5 L10.5,8 L8,8 L2.5,2.5 L-8,2.5 L-10.5,5 L-12,5 L-9.5,0 L-12,-5 L-10.5,-5 Z" fill="#ffffff" stroke="${cor}" stroke-width="0.9"/>`;
       } else if (modal === "bus") {
-        veiculoSvg = `<rect x="-7" y="-4" width="14" height="8" rx="2" fill="${cor}" stroke="#ffffff" stroke-width="1"/><circle cx="-4" cy="4.5" r="1.4" fill="#f8fafc"/><circle cx="4" cy="4.5" r="1.4" fill="#f8fafc"/>`;
+        veiculoSvg = `<rect x="-9" y="-5" width="18" height="10" rx="2.5" fill="${cor}" stroke="#ffffff" stroke-width="1.2"/><circle cx="-5" cy="5.8" r="1.8" fill="#f8fafc"/><circle cx="5" cy="5.8" r="1.8" fill="#f8fafc"/>`;
       } else {
-        veiculoSvg = `<path d="M-6,1 L-4,-3 L3,-3 L6,1 L7,1 L7,3.5 L-7,3.5 L-7,1 Z" fill="${cor}" stroke="#ffffff" stroke-width="0.9"/><circle cx="-4" cy="4" r="1.4" fill="#f8fafc"/><circle cx="4" cy="4" r="1.4" fill="#f8fafc"/>`;
+        veiculoSvg = `<path d="M-8,1.5 L-5,-4 L4,-4 L8,1.5 L9.5,1.5 L9.5,4.8 L-9.5,4.8 L-9.5,1.5 Z" fill="${cor}" stroke="#ffffff" stroke-width="1.1"/><circle cx="-5" cy="5.5" r="1.8" fill="#f8fafc"/><circle cx="5" cy="5.5" r="1.8" fill="#f8fafc"/>`;
       }
 
-      const alignOrig = pOrig.x > 210 ? "end" : "start";
-      const offsetOrigX = pOrig.x > 210 ? -7 : 7;
-      const alignDest = pDest.x > 210 ? "end" : "start";
-      const offsetDestX = pDest.x > 210 ? -7 : 7;
+      const alignOrig = pOrig.x > zoomBox.x + zoomBox.w * 0.72 ? "end" : "start";
+      const offsetOrigX = alignOrig === "end" ? -8 * s : 8 * s;
+      const alignDest = pDest.x > zoomBox.x + zoomBox.w * 0.72 ? "end" : "start";
+      const offsetDestX = alignDest === "end" ? -8 * s : 8 * s;
+
+      const targetVb = `${zoomBox.x.toFixed(1)} ${zoomBox.y.toFixed(1)} ${zoomBox.w.toFixed(1)} ${zoomBox.h.toFixed(1)}`;
+      const zoomPercent = Math.round((400 / zoomBox.w) * 100);
 
       return `
         <div class="route-map-box">
-          <svg viewBox="0 0 300 120" aria-label="Mapa animado da trajetória">
-            <!-- Grade sutil de radar -->
-            <line x1="0" y1="60" x2="300" y2="60" stroke="#1e293b" stroke-width="0.6" stroke-dasharray="2 3" />
-            <line x1="150" y1="0" x2="150" y2="120" stroke="#1e293b" stroke-width="0.6" stroke-dasharray="2 3" />
-
-            <!-- Silhueta estilizada do Brasil ao fundo -->
-            <path d="M 118 14 L 146 12 L 168 22 L 204 30 L 228 42 L 222 62 L 202 80 L 184 96 L 164 112 L 150 102 L 144 84 L 122 72 L 96 62 L 76 48 L 84 28 Z"
-                  fill="rgba(30, 41, 59, 0.45)" stroke="#334155" stroke-width="1" />
+          <span class="map-zoom-tag">Brasil • Zoom ${zoomPercent}%</span>
+          <svg class="anim-brasil-svg" viewBox="0 0 400 420" data-target-vb="${targetVb}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa do Brasil com zoom animado na rota">
+            <!-- Contorno Fiel do Brasil -->
+            <path d="${BRASIL_SVG_PATH}"
+                  fill="rgba(30, 41, 59, 0.72)"
+                  stroke="#475569"
+                  stroke-width="${(1.6 * s).toFixed(2)}"
+                  stroke-linejoin="round" />
 
             <!-- Trilha base -->
-            <path d="${pathD}" fill="none" stroke="rgba(148, 163, 184, 0.25)" stroke-width="2" />
+            <path d="${pathD}" fill="none" stroke="rgba(148, 163, 184, 0.3)" stroke-width="${(2.6 * s).toFixed(2)}" />
 
             <!-- Trilha tracejada animada -->
-            <path id="${uid}_path" d="${pathD}" fill="none" stroke="${cor}" stroke-width="2.2"
-                  stroke-dasharray="5 3" class="route-dash-anim" />
+            <path id="${uid}_path" d="${pathD}" fill="none" stroke="${cor}" stroke-width="${(2.8 * s).toFixed(2)}"
+                  stroke-dasharray="${(6 * s).toFixed(1)} ${(3.5 * s).toFixed(1)}" class="route-dash-anim" />
 
             <!-- Ponto de Origem -->
-            <circle cx="${pOrig.x}" cy="${pOrig.y}" r="3.5" fill="#f8fafc" stroke="${cor}" stroke-width="2" />
-            <text x="${pOrig.x + offsetOrigX}" y="${pOrig.y - 5}" text-anchor="${alignOrig}"
-                  fill="#cbd5e1" font-size="8.5" font-weight="700">${labelOrig}</text>
+            <circle cx="${pOrig.x}" cy="${pOrig.y}" r="${(4.5 * s).toFixed(2)}" fill="#f8fafc" stroke="${cor}" stroke-width="${(2.4 * s).toFixed(2)}" />
+            <text x="${(pOrig.x + offsetOrigX).toFixed(1)}" y="${(pOrig.y - 6 * s).toFixed(1)}" text-anchor="${alignOrig}"
+                  fill="#e2e8f0" font-size="${(12.5 * s).toFixed(1)}" font-weight="700">${labelOrig}</text>
 
             <!-- Ponto de Destino com pulso -->
-            <circle cx="${pDest.x}" cy="${pDest.y}" r="5" fill="${cor}" class="pulse-dot" />
-            <circle cx="${pDest.x}" cy="${pDest.y}" r="3.8" fill="${cor}" stroke="#ffffff" stroke-width="1.5" />
-            <text x="${pDest.x + offsetDestX}" y="${pDest.y + 11}" text-anchor="${alignDest}"
-                  fill="#ffffff" font-size="8.5" font-weight="800">${labelDest}</text>
+            <circle cx="${pDest.x}" cy="${pDest.y}" r="${(6.5 * s).toFixed(2)}" fill="${cor}" class="pulse-dot" />
+            <circle cx="${pDest.x}" cy="${pDest.y}" r="${(4.8 * s).toFixed(2)}" fill="${cor}" stroke="#ffffff" stroke-width="${(2 * s).toFixed(2)}" />
+            <text x="${(pDest.x + offsetDestX).toFixed(1)}" y="${(pDest.y + 15 * s).toFixed(1)}" text-anchor="${alignDest}"
+                  fill="#ffffff" font-size="${(13 * s).toFixed(1)}" font-weight="800">${labelDest}</text>
 
             <!-- Veículo animado percorrendo a trajetória -->
             <g>
-              ${veiculoSvg}
+              <g transform="scale(${s.toFixed(2)})">
+                ${veiculoSvg}
+              </g>
               <animateMotion dur="${duracao}" repeatCount="indefinite" rotate="${modal === "plane" ? "auto" : "0"}">
                 <mpath href="#${uid}_path" />
               </animateMotion>
@@ -565,6 +654,40 @@
           </svg>
         </div>
       `;
+    }
+
+    // Executa a transição suave do Brasil inteiro (0 0 400 420) até o Zoom na rota
+    function animarZoomMapasBrasil() {
+      const svgs = document.querySelectorAll(".anim-brasil-svg");
+      svgs.forEach((svg) => {
+        const targetStr = svg.getAttribute("data-target-vb");
+        if (!targetStr) return;
+        const [tx, ty, tw, th] = targetStr.split(" ").map(Number);
+
+        const sx = 0, sy = 0, sw = 400, sh = 420;
+        const duracaoMs = 1150;
+        let inicio = null;
+
+        function passo(timestamp) {
+          if (!inicio) inicio = timestamp;
+          const progresso = Math.min(1, (timestamp - inicio) / duracaoMs);
+          // Ease-out cúbico para desaceleração suave no destino
+          const ease = 1 - Math.pow(1 - progresso, 3);
+
+          const cx = sx + (tx - sx) * ease;
+          const cy = sy + (ty - sy) * ease;
+          const cw = sw + (tw - sw) * ease;
+          const ch = sh + (th - sh) * ease;
+
+          svg.setAttribute("viewBox", `${cx.toFixed(2)} ${cy.toFixed(2)} ${cw.toFixed(2)} ${ch.toFixed(2)}`);
+
+          if (progresso < 1) {
+            requestAnimationFrame(passo);
+          }
+        }
+
+        setTimeout(() => requestAnimationFrame(passo), 320);
+      });
     }
 
     function carregarMunicipiosIBGE() {
@@ -700,8 +823,8 @@
       let regiaoOrig = null;
       let regiaoDest = null;
 
-      const pOrig = munOrig ? projetarNoMapaBrasil(munOrig.lat, munOrig.lon) : { x: 110, y: 40 };
-      const pDest = munDest ? projetarNoMapaBrasil(munDest.lat, munDest.lon) : { x: 195, y: 78 };
+      const pOrig = munOrig ? projetarBrasil400(munOrig.lat, munOrig.lon) : { x: 250, y: 120 };
+      const pDest = munDest ? projetarBrasil400(munDest.lat, munDest.lon) : { x: 310, y: 240 };
 
       if (munOrig && munDest) {
         const reta = distanciaHaversineKm(munOrig.lat, munOrig.lon, munDest.lat, munDest.lon);
@@ -791,8 +914,8 @@
       const skyHubUrl = `https://www.skyscanner.com.br/transporte/passagens-aereas/${iataO.toLowerCase()}/${hubDestIata.toLowerCase()}/${aa}${mes}${dia}/`;
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
 
-      const pAeroO = aeroOrig ? projetarNoMapaBrasil(aeroOrig.lat, aeroOrig.lon) : pOrig;
-      const pAeroD = aeroDestLocal ? projetarNoMapaBrasil(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
+      const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
+      const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
       let aviaoHtml = "";
       if (!iataO || !iataD) {
@@ -908,6 +1031,9 @@
       `;
 
       statusEl.textContent = `Comparativo atualizado: ${nomeOrigExibicao} → ${nomeDestExibicao} (~${distKm} km rodoviários) em ${dia}/${mes}/${ano}.`;
+
+      // Inicia o zoom suave no mapa do Brasil até a região da rota
+      animarZoomMapasBrasil();
     }
 
     window.addEventListener("DOMContentLoaded", () => {
