@@ -310,7 +310,7 @@
 
   <script>
     // Substitua pela URL do seu Cloudflare Worker após publicar o worker.js
-    const WORKER_URL = "https://buscapassagem-api.SEU-SUBDOMINIO.workers.dev";
+    const WORKER_URL = "buscapassagem-api.apss1975.workers.dev";
     const TP_MARKER = "614760";
 
     // Base geográfica + IATA mais próximo para cálculo multimodal (Ônibus, Avião e Carro)
@@ -402,7 +402,7 @@
       statusEl.textContent = `Consultando opções de ${origemRaw} para ${destinoRaw}...`;
 
       let apiData = null;
-      if (!WORKER_URL.includes("SEU-SUBDOMINIO")) {
+      if (!WORKER_URL.includes("apss1975")) {
         try {
           const params = new URLSearchParams({
             origem: origemRaw,
@@ -481,7 +481,7 @@
       // 2. Dados de Avião (Travelpayouts / Aviasales Marker 614760)
       const iataO = cOrig ? cOrig.iata : "SLZ";
       const iataD = cDest ? cDest.iata : "THE";
-      const aviasalesUrl = `https://www.aviasales.com/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}`;
+      const aviasalesUrl = `https://www.aviasales.com.br/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL`;;
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
 
       let aviaoHtml = "";
