@@ -341,7 +341,6 @@
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
 
-    // Contorno detalhado do Brasil (coordenadas geográficas lon/lat convertidas para viewBox 400x420)
     const BRASIL_GEO_COORDS = [
       [-60.6, 5.2], [-59.8, 4.5], [-58.5, 1.5], [-56.0, 2.2], [-54.0, 2.4],
       [-52.0, 4.3], [-51.0, 3.8], [-50.0, 1.2], [-48.5, 0.2], [-48.0, -1.2],
@@ -498,10 +497,7 @@
       };
     }
 
-    // Projeta coordenadas reais (lat/lon) no espaço 400x420 do mapa fiel do Brasil
     function projetarBrasil400(lat, lon) {
-      // Lon [-74.5 .. -34.0] -> x [15 .. 385]
-      // Lat [5.5 .. -34.0] -> y [15 .. 405]
       const x = 15 + ((lon - -74.5) / (-34.0 - -74.5)) * 370;
       const y = 15 + ((5.5 - lat) / (5.5 - -34.0)) * 390;
       return {
@@ -521,7 +517,6 @@
       );
     })();
 
-    // Calcula o retângulo de zoom (viewBox) enquadrando Origem e Destino com folga
     function calcularViewBoxZoom(pOrig, pDest) {
       const minX = Math.min(pOrig.x, pDest.x);
       const maxX = Math.max(pOrig.x, pDest.x);
@@ -533,9 +528,7 @@
       const cx = (minX + maxX) / 2;
       const cy = (minY + maxY) / 2;
 
-      // Garante um tamanho mínimo de janela para rotas curtas (ex: Miranda do Norte -> São Luís)
       const baseSpan = Math.max(dx * 2.1, dy * 2.6, 85);
-      // Proporção do container (~340px largura x 185px altura -> aspect ~1.84)
       const aspect = 1.84;
       let targetW = Math.min(400, Math.max(130, baseSpan * aspect * 0.72));
       let targetH = targetW / aspect;
@@ -560,14 +553,12 @@
       };
     }
 
-    // Gera o SVG do mapa do Brasil pronto para receber o Zoom animado
     function gerarMapaTrajetoriaSVG(modal, pOrig, pDest, labelOrig, labelDest) {
       const uid = `${modal}_${Math.floor(Math.random() * 100000)}`;
       const cor = modal === "plane" ? "#38bdf8" : modal === "bus" ? "#10b981" : "#f59e0b";
       const duracao = modal === "plane" ? "2.4s" : modal === "car" ? "3.6s" : "4.4s";
 
       const zoomBox = calcularViewBoxZoom(pOrig, pDest);
-      // Escala os ícones e textos inversamente ao zoom para ficarem nítidos e bem proporcionais
       const s = Math.max(0.38, Math.min(0.95, zoomBox.scaleFactor * 1.15));
 
       const dx = pDest.x - pOrig.x;
@@ -596,9 +587,25 @@
         pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
       }
 
+      // Ícone do veículo corrigido (avião comercial limpo, sem ficar de cabeça para baixo)
       let veiculoSvg = "";
+      let rotateAttr = "0";
       if (modal === "plane") {
-        veiculoSvg = `<path d="M-8,-2.5 L2.5,-2.5 L8,-8 L10.5,-8 L6.5,-1.5 L12,0 L6.5,1.5 L10.5,8 L8,8 L2.5,2.5 L-8,2.5 L-10.5,5 L-12,5 L-9.5,0 L-12,-5 L-10.5,-5 Z" fill="#ffffff" stroke="${cor}" stroke-width="0.9"/>`;
+        const indoParaEsquerda = pDest.x < pOrig.x;
+        rotateAttr = indoParaEsquerda ? "auto-reverse" : "auto";
+        const flipX = indoParaEsquerda ? "scale(-1, 1)" : "scale(1, 1)";
+        veiculoSvg = `
+          <g transform="${flipX}">
+            <!-- Fuselagem e nariz apontando para +X -->
+            <path d="M 11 0 C 11 -1.3 8.5 -2 5 -2 L -7 -1.6 L -10 -5.2 L -11.5 -5.2 L -9.6 -0.8 L -11 0 L -9.6 0.8 L -11.5 5.2 L -10 5.2 L -7 1.6 L 5 2 C 8.5 2 11 1.3 11 0 Z"
+                  fill="#ffffff" stroke="#020617" stroke-width="0.6" stroke-linejoin="round" />
+            <!-- Asas principais -->
+            <path d="M 1.5 -1.6 L -3.5 -9.5 L -5.5 -9.5 L -2.2 -1.6 Z"
+                  fill="#e0f2fe" stroke="#020617" stroke-width="0.5" stroke-linejoin="round" />
+            <path d="M 1.5 1.6 L -3.5 9.5 L -5.5 9.5 L -2.2 1.6 Z"
+                  fill="#e0f2fe" stroke="#020617" stroke-width="0.5" stroke-linejoin="round" />
+          </g>
+        `;
       } else if (modal === "bus") {
         veiculoSvg = `<rect x="-9" y="-5" width="18" height="10" rx="2.5" fill="${cor}" stroke="#ffffff" stroke-width="1.2"/><circle cx="-5" cy="5.8" r="1.8" fill="#f8fafc"/><circle cx="5" cy="5.8" r="1.8" fill="#f8fafc"/>`;
       } else {
@@ -647,7 +654,7 @@
               <g transform="scale(${s.toFixed(2)})">
                 ${veiculoSvg}
               </g>
-              <animateMotion dur="${duracao}" repeatCount="indefinite" rotate="${modal === "plane" ? "auto" : "0"}">
+              <animateMotion dur="${duracao}" repeatCount="indefinite" rotate="${rotateAttr}">
                 <mpath href="#${uid}_path" />
               </animateMotion>
             </g>
@@ -656,7 +663,6 @@
       `;
     }
 
-    // Executa a transição suave do Brasil inteiro (0 0 400 420) até o Zoom na rota
     function animarZoomMapasBrasil() {
       const svgs = document.querySelectorAll(".anim-brasil-svg");
       svgs.forEach((svg) => {
@@ -671,7 +677,6 @@
         function passo(timestamp) {
           if (!inicio) inicio = timestamp;
           const progresso = Math.min(1, (timestamp - inicio) / duracaoMs);
-          // Ease-out cúbico para desaceleração suave no destino
           const ease = 1 - Math.pow(1 - progresso, 3);
 
           const cx = sx + (tx - sx) * ease;
@@ -1032,7 +1037,6 @@
 
       statusEl.textContent = `Comparativo atualizado: ${nomeOrigExibicao} → ${nomeDestExibicao} (~${distKm} km rodoviários) em ${dia}/${mes}/${ano}.`;
 
-      // Inicia o zoom suave no mapa do Brasil até a região da rota
       animarZoomMapasBrasil();
     }
 
