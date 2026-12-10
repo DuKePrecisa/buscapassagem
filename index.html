@@ -8,6 +8,10 @@
   <meta name="theme-color" content="#020617" />
   <link rel="canonical" href="https://dukeprecisa.com.br/buscapassagem/" />
 
+  <!-- Google AdSense (ca-pub-6508271443030056) -->
+  <meta name="google-adsense-account" content="ca-pub-6508271443030056" />
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
+
   <!-- Travelpayouts Drive (Marker 614760) -->
   <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
     (function () {
@@ -145,7 +149,7 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 18px;
-      margin-bottom: 30px;
+      margin-bottom: 24px;
     }
     .mode-card {
       background: var(--surface);
@@ -306,7 +310,7 @@
 
   <script>
     // Substitua pela URL do seu Cloudflare Worker após publicar o worker.js
-    const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
+    const WORKER_URL = "https://buscapassagem-api.SEU-SUBDOMINIO.workers.dev";
     const TP_MARKER = "614760";
 
     // Base geográfica + IATA mais próximo para cálculo multimodal (Ônibus, Avião e Carro)
@@ -358,7 +362,7 @@
           Math.sin(dLon / 2) *
           Math.sin(dLon / 2);
       const reta = R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      return Math.max(25, Math.round(reta * 1.24)); // Fator de sinuosidade rodoviária
+      return Math.max(25, Math.round(reta * 1.24));
     }
 
     function formatBRL(v) {
@@ -414,7 +418,7 @@
         }
       }
 
-      // 1. Dados de Ônibus (API oficial se configurada + Links diretos parametrizados)
+      // 1. Dados de Ônibus
       const origSlug = slugifyCidade(origemRaw);
       const destSlug = slugifyCidade(destinoRaw);
       const [ano, mes, dia] = data.split("-");
