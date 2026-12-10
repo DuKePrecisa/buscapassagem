@@ -174,6 +174,37 @@
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
     }
+
+    /* Mini-mapa animado da trajetória */
+    .route-map-box {
+      background: radial-gradient(circle at center, #0b1326 0%, #020617 100%);
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 6px 10px;
+      position: relative;
+      overflow: hidden;
+    }
+    .route-map-box svg {
+      width: 100%;
+      height: 118px;
+      display: block;
+    }
+    .route-dash-anim {
+      animation: dashFlow 1.6s linear infinite;
+    }
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -16; }
+    }
+    .pulse-dot {
+      animation: pulseRing 1.8s ease-out infinite;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.8); opacity: 0.9; }
+      100% { transform: scale(2.2); opacity: 0; }
+    }
+
     .offer-item {
       background: var(--bg);
       border: 1px solid #334155;
@@ -283,7 +314,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados via API oficial parceira (Travelpayouts/Aviasales) em Reais (BRL), comparando tanto o aeroporto local quanto o hub regional mais próximo para garantir a menor tarifa. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
+      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
     </div>
   </main>
 
@@ -295,9 +326,7 @@
 
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
-    const TP_MARKER = "614760";
 
-    // Capitais e principais polos com coordenadas exatas (prioridade quando digitado sem UF)
     const PRINCIPAIS_CIDADES = {
       "sao paulo": { id: 3550308, nome: "São Paulo", uf: "SP", lat: -23.5505, lon: -46.6333 },
       "rio de janeiro": { id: 3304557, nome: "Rio de Janeiro", uf: "RJ", lat: -22.9068, lon: -43.1729 },
@@ -332,7 +361,6 @@
       "miranda do norte": { id: 2106755, nome: "Miranda do Norte", uf: "MA", lat: -3.5681, lon: -44.5853 }
     };
 
-    // Aeroportos marcados com hub: true (grandes centros com tarifas competitivas) ou false (regionais)
     const AEROPORTOS_BR = [
       { iata: "SLZ", nome: "São Luís (SLZ)", lat: -2.585, lon: -44.234, hub: true },
       { iata: "IMP", nome: "Imperatriz (IMP)", lat: -5.531, lon: -47.460, hub: false },
@@ -415,11 +443,9 @@
       return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
     }
 
-    // Retorna o aeroporto mais próximo E o hub comercial principal mais próximo (para tarifas mais baratas)
     function encontrarAeroportosRegiao(lat, lon) {
       let maisProximo = AEROPORTOS_BR[0];
       let menorDist = Infinity;
-
       let hubProximo = AEROPORTOS_BR[0];
       let menorDistHub = Infinity;
 
@@ -439,6 +465,106 @@
         local: { ...maisProximo, distAeroKm: Math.round(menorDist * 1.2) },
         hub: { ...hubProximo, distAeroKm: Math.round(menorDistHub * 1.2) }
       };
+    }
+
+    // Projeta coordenadas reais (lat/lon) no mini-mapa SVG do Brasil (viewBox 0 0 300 120)
+    function projetarNoMapaBrasil(lat, lon) {
+      // Bounding box Brasil: lon [-74, -34], lat [5.5, -34]
+      const x = 68 + ((lon - -74) / (-34 - -74)) * 164;
+      const y = 10 + ((5.5 - lat) / (5.5 - -34)) * 100;
+      return {
+        x: Math.max(24, Math.min(276, Number(x.toFixed(1)))),
+        y: Math.max(14, Math.min(106, Number(y.toFixed(1))))
+      };
+    }
+
+    // Gera o SVG animado específico para cada modal ('bus', 'plane', 'car')
+    function gerarMapaTrajetoriaSVG(modal, pOrig, pDest, labelOrig, labelDest) {
+      const uid = `${modal}_${Math.floor(Math.random() * 100000)}`;
+      const cor = modal === "plane" ? "#38bdf8" : modal === "bus" ? "#10b981" : "#f59e0b";
+      const duracao = modal === "plane" ? "2.6s" : modal === "car" ? "3.8s" : "4.6s";
+
+      const dx = pDest.x - pOrig.x;
+      const dy = pDest.y - pOrig.y;
+      const distPx = Math.hypot(dx, dy) || 1;
+      const nx = -dy / distPx;
+      const ny = dx / distPx;
+
+      let pathD = "";
+      if (modal === "plane") {
+        // Arco aéreo elevado
+        const arco = Math.min(34, Math.max(14, distPx * 0.25));
+        const cx = ((pOrig.x + pDest.x) / 2 + nx * arco).toFixed(1);
+        const cy = ((pOrig.y + pDest.y) / 2 - Math.abs(ny * arco) - 10).toFixed(1);
+        pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
+      } else if (modal === "bus") {
+        // Trajeto rodoviário com curvas intermunicipais
+        const c1x = (pOrig.x + dx * 0.33 + nx * 12).toFixed(1);
+        const c1y = (pOrig.y + dy * 0.33 + ny * 12).toFixed(1);
+        const c2x = (pOrig.x + dx * 0.66 - nx * 12).toFixed(1);
+        const c2y = (pOrig.y + dy * 0.66 - ny * 12).toFixed(1);
+        pathD = `M ${pOrig.x} ${pOrig.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${pDest.x} ${pDest.y}`;
+      } else {
+        // Trajeto rodoviário direto com leve curvatura de rodovia
+        const cx = ((pOrig.x + pDest.x) / 2 - nx * 9).toFixed(1);
+        const cy = ((pOrig.y + pDest.y) / 2 - ny * 9).toFixed(1);
+        pathD = `M ${pOrig.x} ${pOrig.y} Q ${cx} ${cy} ${pDest.x} ${pDest.y}`;
+      }
+
+      // Ícone vetorial do veículo que percorre o path
+      let veiculoSvg = "";
+      if (modal === "plane") {
+        veiculoSvg = `<path d="M-6,-2 L2,-2 L6,-6 L8,-6 L5,-1 L9,0 L5,1 L8,6 L6,6 L2,2 L-6,2 L-8,4 L-9,4 L-7,0 L-9,-4 L-8,-4 Z" fill="#ffffff" stroke="${cor}" stroke-width="0.7"/>`;
+      } else if (modal === "bus") {
+        veiculoSvg = `<rect x="-7" y="-4" width="14" height="8" rx="2" fill="${cor}" stroke="#ffffff" stroke-width="1"/><circle cx="-4" cy="4.5" r="1.4" fill="#f8fafc"/><circle cx="4" cy="4.5" r="1.4" fill="#f8fafc"/>`;
+      } else {
+        veiculoSvg = `<path d="M-6,1 L-4,-3 L3,-3 L6,1 L7,1 L7,3.5 L-7,3.5 L-7,1 Z" fill="${cor}" stroke="#ffffff" stroke-width="0.9"/><circle cx="-4" cy="4" r="1.4" fill="#f8fafc"/><circle cx="4" cy="4" r="1.4" fill="#f8fafc"/>`;
+      }
+
+      const alignOrig = pOrig.x > 210 ? "end" : "start";
+      const offsetOrigX = pOrig.x > 210 ? -7 : 7;
+      const alignDest = pDest.x > 210 ? "end" : "start";
+      const offsetDestX = pDest.x > 210 ? -7 : 7;
+
+      return `
+        <div class="route-map-box">
+          <svg viewBox="0 0 300 120" aria-label="Mapa animado da trajetória">
+            <!-- Grade sutil de radar -->
+            <line x1="0" y1="60" x2="300" y2="60" stroke="#1e293b" stroke-width="0.6" stroke-dasharray="2 3" />
+            <line x1="150" y1="0" x2="150" y2="120" stroke="#1e293b" stroke-width="0.6" stroke-dasharray="2 3" />
+
+            <!-- Silhueta estilizada do Brasil ao fundo -->
+            <path d="M 118 14 L 146 12 L 168 22 L 204 30 L 228 42 L 222 62 L 202 80 L 184 96 L 164 112 L 150 102 L 144 84 L 122 72 L 96 62 L 76 48 L 84 28 Z"
+                  fill="rgba(30, 41, 59, 0.45)" stroke="#334155" stroke-width="1" />
+
+            <!-- Trilha base -->
+            <path d="${pathD}" fill="none" stroke="rgba(148, 163, 184, 0.25)" stroke-width="2" />
+
+            <!-- Trilha tracejada animada -->
+            <path id="${uid}_path" d="${pathD}" fill="none" stroke="${cor}" stroke-width="2.2"
+                  stroke-dasharray="5 3" class="route-dash-anim" />
+
+            <!-- Ponto de Origem -->
+            <circle cx="${pOrig.x}" cy="${pOrig.y}" r="3.5" fill="#f8fafc" stroke="${cor}" stroke-width="2" />
+            <text x="${pOrig.x + offsetOrigX}" y="${pOrig.y - 5}" text-anchor="${alignOrig}"
+                  fill="#cbd5e1" font-size="8.5" font-weight="700">${labelOrig}</text>
+
+            <!-- Ponto de Destino com pulso -->
+            <circle cx="${pDest.x}" cy="${pDest.y}" r="5" fill="${cor}" class="pulse-dot" />
+            <circle cx="${pDest.x}" cy="${pDest.y}" r="3.8" fill="${cor}" stroke="#ffffff" stroke-width="1.5" />
+            <text x="${pDest.x + offsetDestX}" y="${pDest.y + 11}" text-anchor="${alignDest}"
+                  fill="#ffffff" font-size="8.5" font-weight="800">${labelDest}</text>
+
+            <!-- Veículo animado percorrendo a trajetória -->
+            <g>
+              ${veiculoSvg}
+              <animateMotion dur="${duracao}" repeatCount="indefinite" rotate="${modal === "plane" ? "auto" : "0"}">
+                <mpath href="#${uid}_path" />
+              </animateMotion>
+            </g>
+          </svg>
+        </div>
+      `;
     }
 
     function carregarMunicipiosIBGE() {
@@ -481,7 +607,6 @@
       const cidadeBusca = matchUF ? matchUF[1].trim() : limpo;
       const ufBusca = matchUF ? matchUF[2].trim() : "";
 
-      // 1. Verifica primeiro na base instantânea de capitais e polos principais
       const principal = PRINCIPAIS_CIDADES[cidadeBusca];
       if (principal && (!ufBusca || normalizarTexto(principal.uf) === ufBusca)) {
         return {
@@ -490,7 +615,6 @@
         };
       }
 
-      // 2. Consulta todos os 5.570 municípios do IBGE
       await carregarMunicipiosIBGE();
 
       let encontrado = null;
@@ -569,10 +693,15 @@
 
       const nomeOrigExibicao = munOrig ? munOrig.label : origemRaw;
       const nomeDestExibicao = munDest ? munDest.label : destinoRaw;
+      const curtoOrig = munOrig ? munOrig.nome : origemRaw.split("-")[0].trim();
+      const curtoDest = munDest ? munDest.nome : destinoRaw.split("-")[0].trim();
 
       let distKm = 420;
       let regiaoOrig = null;
       let regiaoDest = null;
+
+      const pOrig = munOrig ? projetarNoMapaBrasil(munOrig.lat, munOrig.lon) : { x: 110, y: 40 };
+      const pDest = munDest ? projetarNoMapaBrasil(munDest.lat, munDest.lon) : { x: 195, y: 78 };
 
       if (munOrig && munDest) {
         const reta = distanciaHaversineKm(munOrig.lat, munOrig.lon, munDest.lat, munDest.lon);
@@ -581,7 +710,6 @@
         regiaoDest = encontrarAeroportosRegiao(munDest.lat, munDest.lon);
       }
 
-      // Na origem usa o hub se o local for muito distante, senão o mais próximo
       const aeroOrig = regiaoOrig
         ? regiaoOrig.local.distAeroKm <= 60
           ? regiaoOrig.local
@@ -621,6 +749,7 @@
         : normalizarTexto(destinoRaw).replace(/[^a-z0-9]+/g, "-");
 
       const [ano, mes, dia] = data.split("-");
+      const aa = ano.slice(2, 4);
       const faixaOnibusMin = Math.round(distKm * 0.27);
       const faixaOnibusMax = Math.round(distKm * 0.43);
 
@@ -657,10 +786,13 @@
         )
         .join("");
 
-      // 2. Card de Avião (Domínio global aviasales.com com currency=BRL e locale=pt — sem Forbidden)
-      const aviasalesLocalUrl = `https://www.aviasales.com/search/${iataO}${dia}${mes}${iataD}1?marker=${TP_MARKER}&currency=BRL&locale=pt`;
-      const aviasalesHubUrl = `https://www.aviasales.com/search/${iataO}${dia}${mes}${hubDestIata}1?marker=${TP_MARKER}&currency=BRL&locale=pt`;
+      // 2. Card de Avião (Skyscanner Brasil pt-BR)
+      const skyLocalUrl = `https://www.skyscanner.com.br/transporte/passagens-aereas/${iataO.toLowerCase()}/${iataD.toLowerCase()}/${aa}${mes}${dia}/`;
+      const skyHubUrl = `https://www.skyscanner.com.br/transporte/passagens-aereas/${iataO.toLowerCase()}/${hubDestIata.toLowerCase()}/${aa}${mes}${dia}/`;
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
+
+      const pAeroO = aeroOrig ? projetarNoMapaBrasil(aeroOrig.lat, aeroOrig.lon) : pOrig;
+      const pAeroD = aeroDestLocal ? projetarNoMapaBrasil(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
       let aviaoHtml = "";
       if (!iataO || !iataD) {
@@ -690,7 +822,7 @@
               </div>
               <div class="offer-price">
                 <span class="val">${formatBRL(v.preco_brl)}</span>
-                <a href="${v.link_compra}" target="_blank" rel="noopener sponsored" class="btn-buy">Reservar Voo</a>
+                <a href="${v.link_compra}" target="_blank" rel="noopener" class="btn-buy">Ver no Skyscanner</a>
               </div>
             </div>`
           )
@@ -703,7 +835,7 @@
               <span>Aeroporto mais próximo do destino</span>
             </div>
             <div class="offer-price">
-              <a href="${aviasalesLocalUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar em R$ →</a>
+              <a href="${skyLocalUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar em R$ →</a>
             </div>
           </div>`;
 
@@ -715,7 +847,7 @@
                 <span>Hub regional (geralmente mais barato)</span>
               </div>
               <div class="offer-price">
-                <a href="${aviasalesHubUrl}" target="_blank" rel="noopener sponsored" class="btn-buy">Cotar Hub →</a>
+                <a href="${skyHubUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar Hub →</a>
               </div>
             </div>`;
         }
@@ -727,12 +859,23 @@
       const tempoHoras = (distKm / 76).toFixed(1).replace(".", ",");
       const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?distancia=${distKm}`;
 
+      const mapaBus = gerarMapaTrajetoriaSVG("bus", pOrig, pDest, curtoOrig, curtoDest);
+      const mapaPlane = gerarMapaTrajetoriaSVG(
+        "plane",
+        pAeroO,
+        pAeroD,
+        iataO || curtoOrig,
+        iataD || curtoDest
+      );
+      const mapaCar = gerarMapaTrajetoriaSVG("car", pOrig, pDest, curtoOrig, curtoDest);
+
       grid.innerHTML = `
         <article class="mode-card">
           <div class="mode-header">
             <h2 class="mode-title">🚌 De Ônibus</h2>
             <span class="mode-badge">~${distKm} km</span>
           </div>
+          ${mapaBus}
           ${onibusHtml}
         </article>
 
@@ -741,6 +884,7 @@
             <h2 class="mode-title">✈️ De Avião</h2>
             <span class="mode-badge">${iataO && iataD ? `${iataO} → ${iataD}` : "Aéreo"}</span>
           </div>
+          ${mapaPlane}
           ${aviaoHtml}
         </article>
 
@@ -749,6 +893,7 @@
             <h2 class="mode-title">🚗 De Carro</h2>
             <span class="mode-badge">~${tempoHoras}h viagem</span>
           </div>
+          ${mapaCar}
           <div class="offer-item">
             <div class="offer-info">
               <strong>Combustível Estimado (Ida)</strong>
