@@ -337,7 +337,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Quando não há tarifa em cache para a data selecionada, exibimos uma faixa estimada baseada na distância aérea média entre os aeroportos. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
+      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Quando não há tarifa em cache para a data selecionada, exibimos uma faixa estimada baseada na distância aérea média entre os aeroportos. O custo estimado de carro utiliza a média estadual de referência da gasolina (para simular com o consumo exato do seu veículo ou etanol, clique em <em>Simular Consumo</em>). Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
     </div>
   </main>
 
@@ -349,6 +349,16 @@
 
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
+
+    // Fallback local de referência média por UF (R$/L) caso o Worker não responda
+    const GASOLINA_FALLBACK_UF = {
+      AC: 7.38, AL: 6.29, AM: 6.89, AP: 6.19, BA: 6.35,
+      CE: 6.39, DF: 6.19, ES: 6.22, GO: 6.25, MA: 6.15,
+      MG: 6.09, MS: 6.12, MT: 6.18, PA: 6.45, PB: 6.05,
+      PE: 6.19, PI: 6.08, PR: 6.15, RJ: 6.19, RN: 6.32,
+      RO: 6.79, RR: 6.75, RS: 6.14, SC: 6.18, SE: 6.24,
+      SP: 6.04, TO: 6.38
+    };
 
     const BRASIL_GEO_COORDS = [
       [-60.6, 5.2], [-59.8, 4.5], [-58.5, 1.5], [-56.0, 2.2], [-54.0, 2.4],
@@ -870,6 +880,7 @@
       const nomeDestExibicao = munDest ? munDest.label : destinoRaw;
       const curtoOrig = munOrig ? munOrig.nome : origemRaw.split("-")[0].trim();
       const curtoDest = munDest ? munDest.nome : destinoRaw.split("-")[0].trim();
+      const ufOrig = munOrig ? munOrig.uf.toUpperCase() : "";
 
       let distKm = 420;
       let regiaoOrig = null;
@@ -969,7 +980,6 @@
       const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
       const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
-      // Cálculo de faixa média estimada calibrada para fallback
       const distAereaLocalKm =
         aeroOrig && aeroDestLocal
           ? Math.max(150, Math.round(distanciaHaversineKm(aeroOrig.lat, aeroOrig.lon, aeroDestLocal.lat, aeroDestLocal.lon)))
@@ -1048,12 +1058,19 @@
         }
       }
 
-      // 3. Card de Carro & Tempos de Viagem
-      const litrosGasolina = (distKm / 12.5).toFixed(1);
-      const custoGasolina = Math.round((distKm / 12.5) * 6.15);
+      // 3. Card de Carro (Preço médio por UF automático via Worker + Fallback local)
+      const precoGasolinaAtual =
+        apiData && apiData.combustivel && typeof apiData.combustivel.gasolina_brl === "number"
+          ? apiData.combustivel.gasolina_brl
+          : GASOLINA_FALLBACK_UF[ufOrig] || 6.18;
+
+      const kmlPadrao = 12.5;
+      const litrosGasolina = (distKm / kmlPadrao).toFixed(1);
+      const custoGasolina = Math.round((distKm / kmlPadrao) * precoGasolinaAtual);
+      const precoGasFormatado = precoGasolinaAtual.toFixed(2).replace(".", ",");
       const tempoHorasCarro = (distKm / 76).toFixed(1).replace(".", ",");
       const tempoHorasOnibus = (distKm / 58).toFixed(1).replace(".", ",");
-      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distKm}`;
+      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distKm}&litros=${litrosGasolina}&gas=${precoGasolinaAtual.toFixed(2)}`;
 
       let badgeAviaoTempo = "Aéreo";
       if (iataO && iataD) {
@@ -1104,11 +1121,11 @@
           <div class="offer-item">
             <div class="offer-info">
               <strong>Combustível Estimado (Ida)</strong>
-              <span>~${litrosGasolina} L de gasolina (média 12,5 km/L)</span>
+              <span>~${litrosGasolina} L de gasolina (média 12,5 km/L • R$ ${precoGasFormatado}/L${ufOrig ? ` em ${ufOrig}` : ""})</span>
             </div>
             <div class="offer-price">
               <span class="val" style="color:#fbbf24;">${formatBRL(custoGasolina)}</span>
-              <a href="${calcUrl}" target="_blank" rel="noopener" class="btn-buy car">Simular Consumo</a>
+              <a href="${calcUrl}" target="_blank" rel="noopener" class="btn-buy car">Simular Consumo →</a>
             </div>
           </div>
         </article>
