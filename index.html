@@ -6,7 +6,7 @@
   <title>BuscaPassagem — Comparador de Ônibus, Avião e Carro | DuKêPrecisa</title>
   <meta name="description" content="Compare passagens de ônibus, tarifas aéreas e custo estimado de combustível de carro entre qualquer cidade do Brasil no BuscaPassagem do portal DuKêPrecisa." />
   <meta name="theme-color" content="#020617" />
-  <link rel="canonical" href="https://buscapassagem.dukeprecisa.com.br" />
+  <link rel="canonical" href="https://buscapassagem.dukeprecisa.com.br/" />
 
   <!-- Google AdSense (ca-pub-6508271443030056) -->
   <meta name="google-adsense-account" content="ca-pub-6508271443030056" />
@@ -161,6 +161,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       padding-bottom: 10px;
       border-bottom: 1px solid #1e293b;
     }
@@ -173,6 +174,7 @@
       background: rgba(56, 189, 248, 0.14);
       color: #7dd3fc;
       border: 1px solid rgba(56, 189, 248, 0.35);
+      white-space: nowrap;
     }
 
     /* Mini-mapa ampliado com contorno fiel do Brasil e Zoom interativo */
@@ -238,7 +240,7 @@
     }
     .offer-info strong { display: block; font-size: 0.94rem; color: #f8fafc; }
     .offer-info span { font-size: 0.78rem; color: var(--muted); }
-    .offer-price { text-align: right; }
+    .offer-price { text-align: right; flex-shrink: 0; }
     .offer-price .val { display: block; font-size: 1.05rem; font-weight: 800; color: #34d399; }
     .btn-buy {
       display: inline-block;
@@ -281,7 +283,7 @@
       <nav class="nav-links">
         <a href="https://dukeprecisa.com.br">← Portal DuKêPrecisa</a>
         <a href="https://calculatudobox.dukeprecisa.com.br">🧮 CalculaTudoBox</a>
-        <a href="https://dukeprecisa.com.br/buscafarma/">💊 BuscaFarma</a>
+        <a href="https://buscafarma.dukeprecisa.com.br/">💊 BuscaFarma</a>
       </nav>
     </div>
   </header>
@@ -335,7 +337,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
+      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Quando não há tarifa em cache para a data selecionada, exibimos uma faixa estimada baseada na distância aérea média entre os aeroportos. Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
     </div>
   </main>
 
@@ -967,14 +969,14 @@
       const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
       const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
-      // Cálculo de faixa média estimada para fallback quando a API não tiver tarifa em cache
+      // Cálculo de faixa média estimada calibrada para fallback
       const distAereaLocalKm =
         aeroOrig && aeroDestLocal
           ? Math.max(150, Math.round(distanciaHaversineKm(aeroOrig.lat, aeroOrig.lon, aeroDestLocal.lat, aeroDestLocal.lon)))
           : distKm;
 
-      const faixaVooLocalMin = Math.round(310 + distAereaLocalKm * 0.42);
-      const faixaVooLocalMax = Math.round(520 + distAereaLocalKm * 0.72);
+      const faixaVooLocalMin = Math.round(215 + distAereaLocalKm * 0.34);
+      const faixaVooLocalMax = Math.round(410 + distAereaLocalKm * 0.65);
 
       let faixaVooHubMin = faixaVooLocalMin;
       let faixaVooHubMax = faixaVooLocalMax;
@@ -983,8 +985,8 @@
           150,
           Math.round(distanciaHaversineKm(aeroOrig.lat, aeroOrig.lon, aeroDestHub.lat, aeroDestHub.lon))
         );
-        faixaVooHubMin = Math.round(270 + distAereaHubKm * 0.36);
-        faixaVooHubMax = Math.round(450 + distAereaHubKm * 0.62);
+        faixaVooHubMin = Math.round(185 + distAereaHubKm * 0.29);
+        faixaVooHubMax = Math.round(350 + distAereaHubKm * 0.56);
       }
 
       let aviaoHtml = "";
@@ -1046,11 +1048,23 @@
         }
       }
 
-      // 3. Card de Carro
+      // 3. Card de Carro & Tempos de Viagem
       const litrosGasolina = (distKm / 12.5).toFixed(1);
       const custoGasolina = Math.round((distKm / 12.5) * 6.15);
-      const tempoHoras = (distKm / 76).toFixed(1).replace(".", ",");
+      const tempoHorasCarro = (distKm / 76).toFixed(1).replace(".", ",");
+      const tempoHorasOnibus = (distKm / 58).toFixed(1).replace(".", ",");
       const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distKm}`;
+
+      let badgeAviaoTempo = "Aéreo";
+      if (iataO && iataD) {
+        if (iataO === iataD) {
+          badgeAviaoTempo = `${iataO} • Mesmo polo`;
+        } else {
+          const horasVooEstimado = Math.max(0.8, distAereaLocalKm / 780 + 0.75);
+          const tempoHorasAviao = horasVooEstimado.toFixed(1).replace(".", ",");
+          badgeAviaoTempo = `${iataO} → ${iataD} • ~${tempoHorasAviao}h voo`;
+        }
+      }
 
       const mapaBus = gerarMapaTrajetoriaSVG("bus", pOrig, pDest, curtoOrig, curtoDest);
       const mapaPlane = gerarMapaTrajetoriaSVG(
@@ -1066,7 +1080,7 @@
         <article class="mode-card">
           <div class="mode-header">
             <h2 class="mode-title">🚌 De Ônibus</h2>
-            <span class="mode-badge">~${distKm} km</span>
+            <span class="mode-badge">~${distKm} km • ~${tempoHorasOnibus}h viagem</span>
           </div>
           ${mapaBus}
           ${onibusHtml}
@@ -1075,7 +1089,7 @@
         <article class="mode-card">
           <div class="mode-header">
             <h2 class="mode-title">✈️ De Avião</h2>
-            <span class="mode-badge">${iataO && iataD ? `${iataO} → ${iataD}` : "Aéreo"}</span>
+            <span class="mode-badge">${badgeAviaoTempo}</span>
           </div>
           ${mapaPlane}
           ${aviaoHtml}
@@ -1084,7 +1098,7 @@
         <article class="mode-card">
           <div class="mode-header">
             <h2 class="mode-title">🚗 De Carro</h2>
-            <span class="mode-badge">~${tempoHoras}h viagem</span>
+            <span class="mode-badge">~${distKm} km • ~${tempoHorasCarro}h viagem</span>
           </div>
           ${mapaCar}
           <div class="offer-item">
@@ -1094,7 +1108,7 @@
             </div>
             <div class="offer-price">
               <span class="val" style="color:#fbbf24;">${formatBRL(custoGasolina)}</span>
-              <a href="${calcUrl}" class="btn-buy car">Simular Consumo</a>
+              <a href="${calcUrl}" target="_blank" rel="noopener" class="btn-buy car">Simular Consumo</a>
             </div>
           </div>
         </article>
@@ -1106,8 +1120,8 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      const amanha = new Date(Date.now() + 86400000).toISOString().split("T")[0];
-      document.getElementById("inputData").value = amanha;
+      const dataPadrao = new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0];
+      document.getElementById("inputData").value = dataPadrao;
       carregarMunicipiosIBGE();
       executarBusca();
     });
