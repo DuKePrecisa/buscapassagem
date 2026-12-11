@@ -6,7 +6,7 @@
   <title>BuscaPassagem — Comparador de Ônibus, Avião e Carro | DuKêPrecisa</title>
   <meta name="description" content="Compare passagens de ônibus, tarifas aéreas e custo estimado de combustível de carro entre qualquer cidade do Brasil no BuscaPassagem do portal DuKêPrecisa." />
   <meta name="theme-color" content="#020617" />
-  <link rel="canonical" href="https://dukeprecisa.com.br/buscapassagem/" />
+  <link rel="canonical" href="https://buscapassagem.dukeprecisa.com.br" />
 
   <!-- Google AdSense (ca-pub-6508271443030056) -->
   <meta name="google-adsense-account" content="ca-pub-6508271443030056" />
@@ -1050,7 +1050,7 @@
       const litrosGasolina = (distKm / 12.5).toFixed(1);
       const custoGasolina = Math.round((distKm / 12.5) * 6.15);
       const tempoHoras = (distKm / 76).toFixed(1).replace(".", ",");
-      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?distancia=${distKm}`;
+      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distKm}`;
 
       const mapaBus = gerarMapaTrajetoriaSVG("bus", pOrig, pDest, curtoOrig, curtoDest);
       const mapaPlane = gerarMapaTrajetoriaSVG(
