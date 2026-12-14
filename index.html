@@ -12,16 +12,6 @@
   <meta name="google-adsense-account" content="ca-pub-6508271443030056" />
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6508271443030056" crossorigin="anonymous"></script>
 
-  <!-- Travelpayouts Drive (Marker 614760) -->
-  <script data-noptimize="1" data-cfasync="false" data-wpfc-render="false">
-    (function () {
-      var script = document.createElement("script");
-      script.async = 1;
-      script.src = "https://tpembars.com/NjE0NzYw.js?t=614760";
-      document.head.appendChild(script);
-    })();
-  </script>
-
   <style>
     :root {
       --bg: #020617;
@@ -69,13 +59,13 @@
       border: 1px solid #334155;
       border-radius: 16px;
       padding: 18px;
-      margin: 18px 0 24px;
+      margin: 18px 0 16px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr 180px 160px;
+      grid-template-columns: 1fr auto 1fr 165px auto auto;
       gap: 10px;
       align-items: end;
     }
-    @media (max-width: 860px) {
+    @media (max-width: 960px) {
       .search-box { grid-template-columns: 1fr; }
       .btn-swap { justify-self: center; }
     }
@@ -120,27 +110,101 @@
       font-weight: 800;
       font-size: 0.95rem;
       cursor: pointer;
+      white-space: nowrap;
     }
     .btn-search:hover { filter: brightness(1.08); }
 
-    .quick-routes {
+    .btn-fav-toggle {
+      background: var(--surface-alt);
+      border: 1px solid #475569;
+      color: #e2e8f0;
+      height: 43px;
+      padding: 0 14px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+    .btn-fav-toggle:hover {
+      border-color: #fbbf24;
+      color: #fde68a;
+    }
+    .btn-fav-toggle.is-fav {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: #f59e0b;
+      color: #fbbf24;
+    }
+
+    /* Barra dinâmica de Favoritos e Buscas Recentes do usuário */
+    .saved-routes-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+    .saved-group {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
+      align-items: center;
       gap: 8px;
-      margin-bottom: 22px;
+    }
+    .saved-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.03em;
     }
     .quick-chip {
       background: var(--surface);
       border: 1px solid #334155;
       color: #cbd5e1;
-      padding: 6px 12px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 0.79rem;
       font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .quick-chip.fav-chip {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fde68a;
+    }
+    .quick-chip-btn {
+      background: none;
+      border: none;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+      padding: 0;
+    }
+    .quick-chip-btn:hover { color: #ffffff; }
+    .chip-del {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 2px;
+      line-height: 1;
+    }
+    .chip-del:hover { color: #f87171; }
+    .btn-clear-history {
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 0.74rem;
+      text-decoration: underline;
       cursor: pointer;
     }
-    .quick-chip:hover { border-color: #38bdf8; color: #fff; }
+    .btn-clear-history:hover { color: #cbd5e1; }
 
     .results-grid {
       display: grid;
@@ -251,12 +315,44 @@
       border-radius: 8px;
       font-size: 0.78rem;
       font-weight: 700;
+      cursor: pointer;
     }
     .btn-buy:hover { background: #2563eb; }
     .btn-buy.bus { background: #059669; }
     .btn-buy.bus:hover { background: #047857; }
     .btn-buy.car { background: #d97706; }
     .btn-buy.car:hover { background: #b45309; }
+    .btn-buy.radar { background: #0284c7; }
+    .btn-buy.radar:hover { background: #0369a1; }
+
+    .extras-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .copy-toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      max-width: 340px;
+      opacity: 0;
+      transform: translateY(14px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
 
     .info-note {
       background: rgba(15, 23, 42, 0.7);
@@ -313,6 +409,10 @@
       </div>
 
       <button type="submit" class="btn-search">🔍 Comparar</button>
+
+      <button type="button" id="btnFavToggle" class="btn-fav-toggle" onclick="alternarFavoritoAtual()" title="Salvar ou remover esta rota dos favoritos">
+        ☆ Favoritar
+      </button>
     </form>
 
     <datalist id="cidadesBrasil">
@@ -324,22 +424,19 @@
       <option value="São Paulo - SP"></option>
     </datalist>
 
-    <div class="quick-routes">
-      <button type="button" class="quick-chip" onclick="atalhoRota('São Paulo - SP', 'Mossoró - RN')">São Paulo → Mossoró</button>
-      <button type="button" class="quick-chip" onclick="atalhoRota('Juazeiro do Norte - CE', 'Teresina - PI')">Juazeiro do Norte → Teresina</button>
-      <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Teresina - PI')">São Luís → Teresina</button>
-      <button type="button" class="quick-chip" onclick="atalhoRota('Miranda do Norte - MA', 'São Luís - MA')">Miranda do Norte → São Luís</button>
-      <button type="button" class="quick-chip" onclick="atalhoRota('São Luís - MA', 'Fortaleza - CE')">São Luís → Fortaleza</button>
-    </div>
+    <!-- Área dinâmica de Favoritos e Buscas Recentes salvos no navegador do usuário -->
+    <div id="savedRoutesBar" class="saved-routes-bar"></div>
 
     <div id="statusMsg" style="text-align:center;color:#7dd3fc;font-size:0.88rem;margin-bottom:14px;"></div>
 
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> Os preços aéreos são consultados em Reais (BRL) e direcionam para o buscador em português (Skyscanner Brasil) para emissão direta nas companhias aéreas. Quando não há tarifa em cache para a data selecionada, exibimos uma faixa estimada baseada na distância aérea média entre os aeroportos. O custo estimado de carro utiliza a média estadual de referência da gasolina (para simular com o consumo exato do seu veículo ou etanol, clique em <em>Simular Consumo</em>). Os trechos rodoviários direcionam para ClickBus, Buson e Buser já preenchidos com sua rota.
+      <strong>Transparência:</strong> As estimativas de preços e distâncias são calculadas em Reais (BRL) com base na malha municipal do IBGE e referências médias de mercado. Os botões de reserva direcionam para a parceira oficial <strong>FlipMilhas</strong> (voos, ônibus, pacotes, hotéis e alertas FlipRadar), onde a emissão é concluída com segurança. Ao clicar para cotar, o resumo do trecho pesquisado é copiado automaticamente para facilitar o preenchimento na busca. Suas rotas favoritas e pesquisas recentes ficam salvas apenas no seu próprio navegador.
     </div>
   </main>
+
+  <div id="copyToast" class="copy-toast" role="status" aria-live="polite"></div>
 
   <footer>
     <div class="container">
@@ -349,6 +446,23 @@
 
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
+
+    // =========================================================================
+    // CONFIGURAÇÃO DOS LINKS DE AFILIADO FLIPMILHAS
+    // Substitua pelos 5 links curtos gerados no seu painel afiliados.flipmilhas.com
+    // =========================================================================
+    const FLIPMILHAS_LINKS = {
+      voos: "https://flipmilhas.com/r/SEU_CODIGO_VOOS",
+      onibus: "https://flipmilhas.com/r/SEU_CODIGO_ONIBUS",
+      pacotes: "https://flipmilhas.com/r/SEU_CODIGO_PACOTES",
+      hoteis: "https://flipmilhas.com/r/SEU_CODIGO_HOTEIS",
+      radar: "https://flipmilhas.com/r/SEU_CODIGO_RADAR"
+    };
+
+    // Chaves de armazenamento local (Favoritos e Histórico do usuário)
+    const STORAGE_KEY_FAVS = "buscapassagem_favoritos_v1";
+    const STORAGE_KEY_HIST = "buscapassagem_historico_v1";
+    const MAX_HISTORICO = 6;
 
     // Fallback local de referência média por UF (R$/L) caso o Worker não responda
     const GASOLINA_FALLBACK_UF = {
@@ -464,6 +578,200 @@
     let listaMunicipiosIBGE = [];
     let promessaIBGE = null;
     const coordCacheIBGE = {};
+    let toastTimer = null;
+
+    // =========================================================================
+    // GERENCIAMENTO DE FAVORITOS E BUSCAS RECENTES (localStorage)
+    // =========================================================================
+    function lerListaStorage(chave) {
+      try {
+        const raw = localStorage.getItem(chave);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function salvarListaStorage(chave, lista) {
+      try {
+        localStorage.setItem(chave, JSON.stringify(lista));
+      } catch (e) {}
+    }
+
+    function gerarChaveRota(orig, dest) {
+      return `${normalizarTexto(orig)}|${normalizarTexto(dest)}`;
+    }
+
+    function rotaEhFavorita(orig, dest) {
+      const chave = gerarChaveRota(orig, dest);
+      return lerListaStorage(STORAGE_KEY_FAVS).some((item) => item.key === chave);
+    }
+
+    function atualizarBotaoFavoritoUI() {
+      const btn = document.getElementById("btnFavToggle");
+      if (!btn) return;
+      const orig = document.getElementById("inputOrigem").value.trim();
+      const dest = document.getElementById("inputDestino").value.trim();
+
+      if (orig && dest && rotaEhFavorita(orig, dest)) {
+        btn.classList.add("is-fav");
+        btn.textContent = "⭐ Favoritado";
+      } else {
+        btn.classList.remove("is-fav");
+        btn.textContent = "☆ Favoritar";
+      }
+    }
+
+    function alternarFavoritoAtual() {
+      const orig = document.getElementById("inputOrigem").value.trim();
+      const dest = document.getElementById("inputDestino").value.trim();
+      if (!orig || !dest) return;
+
+      const chave = gerarChaveRota(orig, dest);
+      let favs = lerListaStorage(STORAGE_KEY_FAVS);
+      const idx = favs.findIndex((item) => item.key === chave);
+
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+        mostrarAvisoToast(`Rota removida dos favoritos.`);
+      } else {
+        favs.unshift({ key: chave, orig, dest });
+        mostrarAvisoToast(`⭐ Rota salva nos seus favoritos!`);
+      }
+
+      salvarListaStorage(STORAGE_KEY_FAVS, favs);
+      atualizarBotaoFavoritoUI();
+      renderizarBarraRotasSalvas();
+    }
+
+    function removerFavoritoPorChave(chave) {
+      const favs = lerListaStorage(STORAGE_KEY_FAVS).filter((item) => item.key !== chave);
+      salvarListaStorage(STORAGE_KEY_FAVS, favs);
+      atualizarBotaoFavoritoUI();
+      renderizarBarraRotasSalvas();
+    }
+
+    function registrarBuscaNoHistorico(orig, dest) {
+      if (!orig || !dest) return;
+      const chave = gerarChaveRota(orig, dest);
+      let hist = lerListaStorage(STORAGE_KEY_HIST).filter((item) => item.key !== chave);
+      hist.unshift({ key: chave, orig, dest });
+      if (hist.length > MAX_HISTORICO) {
+        hist = hist.slice(0, MAX_HISTORICO);
+      }
+      salvarListaStorage(STORAGE_KEY_HIST, hist);
+      renderizarBarraRotasSalvas();
+    }
+
+    function limparHistoricoBuscas() {
+      salvarListaStorage(STORAGE_KEY_HIST, []);
+      renderizarBarraRotasSalvas();
+    }
+
+    function aplicarRotaSalva(orig, dest) {
+      document.getElementById("inputOrigem").value = orig;
+      document.getElementById("inputDestino").value = dest;
+      executarBusca();
+    }
+
+    function renderizarBarraRotasSalvas() {
+      const container = document.getElementById("savedRoutesBar");
+      if (!container) return;
+
+      const favs = lerListaStorage(STORAGE_KEY_FAVS);
+      const favKeys = new Set(favs.map((f) => f.key));
+      // Mostra no histórico apenas as buscas que ainda não estão nos favoritos
+      const hist = lerListaStorage(STORAGE_KEY_HIST).filter((h) => !favKeys.has(h.key));
+
+      let html = "";
+
+      if (favs.length > 0) {
+        const favChips = favs
+          .map((item) => {
+            const oSafe = item.orig.replace(/'/g, "\\'");
+            const dSafe = item.dest.replace(/'/g, "\\'");
+            const kSafe = item.key.replace(/'/g, "\\'");
+            const labelCurto = `${item.orig.split("-")[0].trim()} → ${item.dest.split("-")[0].trim()}`;
+            return `
+              <span class="quick-chip fav-chip">
+                <button type="button" class="quick-chip-btn" onclick="aplicarRotaSalva('${oSafe}', '${dSafe}')" title="${item.orig} → ${item.dest}">
+                  ⭐ ${labelCurto}
+                </button>
+                <button type="button" class="chip-del" onclick="removerFavoritoPorChave('${kSafe}')" title="Remover favorito">×</button>
+              </span>
+            `;
+          })
+          .join("");
+
+        html += `
+          <div class="saved-group">
+            <span class="saved-label">Favoritos:</span>
+            ${favChips}
+          </div>
+        `;
+      }
+
+      if (hist.length > 0) {
+        const histChips = hist
+          .map((item) => {
+            const oSafe = item.orig.replace(/'/g, "\\'");
+            const dSafe = item.dest.replace(/'/g, "\\'");
+            const labelCurto = `${item.orig.split("-")[0].trim()} → ${item.dest.split("-")[0].trim()}`;
+            return `
+              <span class="quick-chip">
+                <button type="button" class="quick-chip-btn" onclick="aplicarRotaSalva('${oSafe}', '${dSafe}')" title="${item.orig} → ${item.dest}">
+                  🕒 ${labelCurto}
+                </button>
+              </span>
+            `;
+          })
+          .join("");
+
+        html += `
+          <div class="saved-group">
+            <span class="saved-label">Recentes:</span>
+            ${histChips}
+            <button type="button" class="btn-clear-history" onclick="limparHistoricoBuscas()">Limpar</button>
+          </div>
+        `;
+      }
+
+      if (!html) {
+        html = `<span style="font-size:0.77rem;color:#64748b;">💡 Dica: Suas buscas recentes e rotas marcadas com <strong>☆ Favoritar</strong> ficam salvas aqui automaticamente.</span>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function mostrarAvisoToast(mensagemHtml) {
+      const toast = document.getElementById("copyToast");
+      if (!toast) return;
+      toast.innerHTML = mensagemHtml;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+    }
+
+    // Copia o texto da busca para a área de transferência ao clicar no link afiliado
+    function copiarTrechoAoClicar(textoParaCopiar) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(textoParaCopiar).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = textoParaCopiar;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      mostrarAvisoToast(
+        `📋 <strong>Trecho copiado:</strong> ${textoParaCopiar}<br><span style="color:#94a3b8;font-size:0.76rem;">Use Ctrl+V (ou Colar) na página da FlipMilhas.</span>`
+      );
+    }
 
     function normalizarTexto(txt) {
       return (txt || "")
@@ -471,12 +779,6 @@
         .replace(/[\u0300-\u036f]/g, "")
         .toLowerCase()
         .trim();
-    }
-
-    function slugifyCidadeComUF(nomeOficial, uf) {
-      const base = normalizarTexto(nomeOficial).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-      const sigla = normalizarTexto(uf);
-      return sigla ? `${base}-${sigla}` : base;
     }
 
     function distanciaHaversineKm(lat1, lon1, lat2, lon2) {
@@ -654,32 +956,26 @@
                data-mode="zoom"
                preserveAspectRatio="xMidYMid meet"
                aria-label="Mapa do Brasil com zoom animado na rota">
-            <!-- Contorno Fiel do Brasil -->
             <path d="${BRASIL_SVG_PATH}"
                   fill="rgba(30, 41, 59, 0.72)"
                   stroke="#475569"
                   stroke-width="${(1.6 * s).toFixed(2)}"
                   stroke-linejoin="round" />
 
-            <!-- Trilha base -->
             <path d="${pathD}" fill="none" stroke="rgba(148, 163, 184, 0.3)" stroke-width="${(2.6 * s).toFixed(2)}" />
 
-            <!-- Trilha tracejada animada -->
             <path id="${uid}_path" d="${pathD}" fill="none" stroke="${cor}" stroke-width="${(2.8 * s).toFixed(2)}"
                   stroke-dasharray="${(6 * s).toFixed(1)} ${(3.5 * s).toFixed(1)}" class="route-dash-anim" />
 
-            <!-- Ponto de Origem -->
             <circle cx="${pOrig.x}" cy="${pOrig.y}" r="${(4.5 * s).toFixed(2)}" fill="#f8fafc" stroke="${cor}" stroke-width="${(2.4 * s).toFixed(2)}" />
             <text x="${(pOrig.x + offsetOrigX).toFixed(1)}" y="${(pOrig.y - 6 * s).toFixed(1)}" text-anchor="${alignOrig}"
                   fill="#e2e8f0" font-size="${(12.5 * s).toFixed(1)}" font-weight="700">${labelOrig}</text>
 
-            <!-- Ponto de Destino com pulso -->
             <circle cx="${pDest.x}" cy="${pDest.y}" r="${(6.5 * s).toFixed(2)}" fill="${cor}" class="pulse-dot" />
             <circle cx="${pDest.x}" cy="${pDest.y}" r="${(4.8 * s).toFixed(2)}" fill="${cor}" stroke="#ffffff" stroke-width="${(2 * s).toFixed(2)}" />
             <text x="${(pDest.x + offsetDestX).toFixed(1)}" y="${(pDest.y + 15 * s).toFixed(1)}" text-anchor="${alignDest}"
                   fill="#ffffff" font-size="${(13 * s).toFixed(1)}" font-weight="800">${labelDest}</text>
 
-            <!-- Veículo animado percorrendo a trajetória -->
             <g>
               <g transform="scale(${s.toFixed(2)})">
                 ${veiculoSvg}
@@ -856,13 +1152,7 @@
       executarBusca();
     }
 
-    function atalhoRota(orig, dest) {
-      document.getElementById("inputOrigem").value = orig;
-      document.getElementById("inputDestino").value = dest;
-      executarBusca();
-    }
-
-    async function executarBusca() {
+    async function executarBusca(opcoes = { salvarNoHistorico: true }) {
       const origemRaw = document.getElementById("inputOrigem").value.trim();
       const destinoRaw = document.getElementById("inputDestino").value.trim();
       const data = document.getElementById("inputData").value;
@@ -881,6 +1171,15 @@
       const curtoOrig = munOrig ? munOrig.nome : origemRaw.split("-")[0].trim();
       const curtoDest = munDest ? munDest.nome : destinoRaw.split("-")[0].trim();
       const ufOrig = munOrig ? munOrig.uf.toUpperCase() : "";
+
+      // Normaliza os campos com o nome oficial (Ex: "São Luís - MA") e salva no histórico do usuário
+      if (munOrig) document.getElementById("inputOrigem").value = nomeOrigExibicao;
+      if (munDest) document.getElementById("inputDestino").value = nomeDestExibicao;
+
+      if (opcoes.salvarNoHistorico && munOrig && munDest) {
+        registrarBuscaNoHistorico(nomeOrigExibicao, nomeDestExibicao);
+      }
+      atualizarBotaoFavoritoUI();
 
       let distKm = 420;
       let regiaoOrig = null;
@@ -926,57 +1225,49 @@
         }
       }
 
-      // 1. Card de Ônibus
-      const origSlug = munOrig
-        ? slugifyCidadeComUF(munOrig.nome, munOrig.uf)
-        : normalizarTexto(origemRaw).replace(/[^a-z0-9]+/g, "-");
-      const destSlug = munDest
-        ? slugifyCidadeComUF(munDest.nome, munDest.uf)
-        : normalizarTexto(destinoRaw).replace(/[^a-z0-9]+/g, "-");
-
       const [ano, mes, dia] = data.split("-");
-      const aa = ano.slice(2, 4);
+      const dataBR = `${dia}/${mes}/${ano}`;
+      const resumoBus = `${nomeOrigExibicao} → ${nomeDestExibicao} (${dataBR})`.replace(/'/g, "\\'");
+      const resumoVooLocal = `${iataO} → ${iataD} (${dataBR})`.replace(/'/g, "\\'");
+      const resumoVooHub = `${iataO} → ${hubDestIata} (${dataBR})`.replace(/'/g, "\\'");
+      const resumoHotel = `${nomeDestExibicao} (${dataBR})`.replace(/'/g, "\\'");
+
+      // 1. Card de Ônibus (100% FlipMilhas Ônibus + Pacotes)
       const faixaOnibusMin = Math.round(distKm * 0.27);
       const faixaOnibusMax = Math.round(distKm * 0.43);
 
-      const operadoras = [
-        {
-          operadora: "ClickBus",
-          descricao: "Viações rodoviárias oficiais",
-          url: `https://www.clickbus.com.br/onibus/${origSlug}/${destSlug}?departureDate=${data}`
-        },
-        {
-          operadora: "Buson",
-          descricao: "Horários e poltronas em tempo real",
-          url: `https://www.buson.com.br/passagem-de-onibus/${origSlug}/${destSlug}?ida=${dia}-${mes}-${ano}`
-        },
-        {
-          operadora: "Buser",
-          descricao: "Ônibus fretados e rodoviários",
-          url: `https://www.buser.com.br/onibus/${origSlug}/${destSlug}?ida=${data}`
-        }
-      ];
+      const onibusHtml = `
+        <div class="offer-item">
+          <div class="offer-info">
+            <strong>FlipMilhas Ônibus • ${curtoOrig} → ${curtoDest}</strong>
+            <span>Viações rodoviárias em até 12x • Est. ${formatBRL(faixaOnibusMin)} a ${formatBRL(faixaOnibusMax)}</span>
+          </div>
+          <div class="offer-price">
+            <a href="${FLIPMILHAS_LINKS.onibus}"
+               onclick="copiarTrechoAoClicar('${resumoBus}')"
+               target="_blank"
+               rel="noopener sponsored"
+               class="btn-buy bus">Ver Horários →</a>
+          </div>
+        </div>
+        <div class="offer-item">
+          <div class="offer-info">
+            <strong>Pacote Completo no Destino</strong>
+            <span>Combine transporte + estadia em ${curtoDest} com desconto</span>
+          </div>
+          <div class="offer-price">
+            <a href="${FLIPMILHAS_LINKS.pacotes}"
+               onclick="copiarTrechoAoClicar('${resumoHotel}')"
+               target="_blank"
+               rel="noopener sponsored"
+               class="btn-buy bus"
+               style="background:#0f766e;">Ver Pacotes →</a>
+          </div>
+        </div>
+      `;
 
-      const onibusHtml = operadoras
-        .map(
-          (op) => `
-          <div class="offer-item">
-            <div class="offer-info">
-              <strong>${op.operadora}</strong>
-              <span>${op.descricao} • Est. ${formatBRL(faixaOnibusMin)} a ${formatBRL(faixaOnibusMax)}</span>
-            </div>
-            <div class="offer-price">
-              <a href="${op.url}" target="_blank" rel="noopener sponsored" class="btn-buy bus">Ver Horários →</a>
-            </div>
-          </div>`
-        )
-        .join("");
-
-      // 2. Card de Avião (Skyscanner Brasil pt-BR)
-      const skyLocalUrl = `https://www.skyscanner.com.br/transporte/passagens-aereas/${iataO.toLowerCase()}/${iataD.toLowerCase()}/${aa}${mes}${dia}/`;
-      const skyHubUrl = `https://www.skyscanner.com.br/transporte/passagens-aereas/${iataO.toLowerCase()}/${hubDestIata.toLowerCase()}/${aa}${mes}${dia}/`;
+      // 2. Card de Avião (100% FlipMilhas Voos + FlipRadar)
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
-
       const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
       const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
 
@@ -1016,31 +1307,24 @@
               <span>Trecho regional (~${distKm} km) atendido pelo mesmo aeroporto (${aeroOrig.nome}).</span>
             </div>
           </div>`;
-      } else if (voosOfertas.length > 0) {
-        aviaoHtml = voosOfertas
-          .map(
-            (v) => `
-            <div class="offer-item">
-              <div class="offer-info">
-                <strong>Cia ${v.cia} ${v.voo_numero ? `(${v.voo_numero})` : ""}</strong>
-                <span>${v.origem_iata || iataO} → ${v.destino_iata || iataD} • ${v.paradas === 0 ? "Direto" : `${v.paradas} parada(s)`}</span>
-              </div>
-              <div class="offer-price">
-                <span class="val">${formatBRL(v.preco_brl)}</span>
-                <a href="${v.link_compra}" target="_blank" rel="noopener" class="btn-buy">Ver no Skyscanner</a>
-              </div>
-            </div>`
-          )
-          .join("");
       } else {
+        const precoRefWorker = voosOfertas.length > 0 ? formatBRL(voosOfertas[0].preco_brl) : null;
+        const textoFaixaLocal = precoRefWorker
+          ? `Referência a partir de ${precoRefWorker} • Emissão com milhas ou cartão`
+          : `Aeroporto mais próximo • Est. ${formatBRL(faixaVooLocalMin)} a ${formatBRL(faixaVooLocalMax)}`;
+
         aviaoHtml = `
           <div class="offer-item">
             <div class="offer-info">
               <strong>${aeroOrig.nome} → ${aeroDestLocal.nome}</strong>
-              <span>Aeroporto mais próximo • Est. ${formatBRL(faixaVooLocalMin)} a ${formatBRL(faixaVooLocalMax)}</span>
+              <span>${textoFaixaLocal}</span>
             </div>
             <div class="offer-price">
-              <a href="${skyLocalUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar em R$ →</a>
+              <a href="${FLIPMILHAS_LINKS.voos}"
+                 onclick="copiarTrechoAoClicar('${resumoVooLocal}')"
+                 target="_blank"
+                 rel="noopener sponsored"
+                 class="btn-buy">Cotar em R$ →</a>
             </div>
           </div>`;
 
@@ -1052,10 +1336,29 @@
                 <span>Hub regional • Est. ${formatBRL(faixaVooHubMin)} a ${formatBRL(faixaVooHubMax)}</span>
               </div>
               <div class="offer-price">
-                <a href="${skyHubUrl}" target="_blank" rel="noopener" class="btn-buy">Cotar Hub →</a>
+                <a href="${FLIPMILHAS_LINKS.voos}"
+                   onclick="copiarTrechoAoClicar('${resumoVooHub}')"
+                   target="_blank"
+                   rel="noopener sponsored"
+                   class="btn-buy">Cotar Hub →</a>
               </div>
             </div>`;
         }
+
+        aviaoHtml += `
+          <div class="offer-item" style="border-color: rgba(56, 189, 248, 0.35);">
+            <div class="offer-info">
+              <strong>📡 FlipRadar • Alerta (${iataO} → ${iataD})</strong>
+              <span>Aviso grátis no WhatsApp quando surgir tarifa barata</span>
+            </div>
+            <div class="offer-price">
+              <a href="${FLIPMILHAS_LINKS.radar}"
+                 onclick="copiarTrechoAoClicar('${resumoVooLocal}')"
+                 target="_blank"
+                 rel="noopener sponsored"
+                 class="btn-buy radar">Criar Alerta →</a>
+            </div>
+          </div>`;
       }
 
       // 3. Card de Carro (Preço médio por UF automático via Worker + Fallback local)
@@ -1093,6 +1396,44 @@
       );
       const mapaCar = gerarMapaTrajetoriaSVG("car", pOrig, pDest, curtoOrig, curtoDest);
 
+      // 4. Faixa complementar de Hotéis e Pacotes no destino pesquisado
+      const extrasDestinoHtml = `
+        <article class="mode-card" style="grid-column: 1 / -1;">
+          <div class="mode-header">
+            <h2 class="mode-title">🏨 Hospedagem & Pacotes em ${curtoDest}</h2>
+            <span class="mode-badge">Parceiro FlipMilhas • ${dataBR}</span>
+          </div>
+          <div class="extras-grid">
+            <div class="offer-item">
+              <div class="offer-info">
+                <strong>Hotéis e Pousadas em ${curtoDest}</strong>
+                <span>Diárias com cancelamento flexível e pagamento facilitado</span>
+              </div>
+              <div class="offer-price">
+                <a href="${FLIPMILHAS_LINKS.hoteis}"
+                   onclick="copiarTrechoAoClicar('${resumoHotel}')"
+                   target="_blank"
+                   rel="noopener sponsored"
+                   class="btn-buy">Ver Hotéis →</a>
+              </div>
+            </div>
+            <div class="offer-item">
+              <div class="offer-info">
+                <strong>Pacote Voo + Hotel (${curtoDest})</strong>
+                <span>Economize fechando passagem aérea + hospedagem juntos</span>
+              </div>
+              <div class="offer-price">
+                <a href="${FLIPMILHAS_LINKS.pacotes}"
+                   onclick="copiarTrechoAoClicar('${resumoHotel}')"
+                   target="_blank"
+                   rel="noopener sponsored"
+                   class="btn-buy bus">Ver Pacotes →</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      `;
+
       grid.innerHTML = `
         <article class="mode-card">
           <div class="mode-header">
@@ -1129,9 +1470,11 @@
             </div>
           </div>
         </article>
+
+        ${extrasDestinoHtml}
       `;
 
-      statusEl.textContent = `Comparativo atualizado: ${nomeOrigExibicao} → ${nomeDestExibicao} (~${distKm} km rodoviários) em ${dia}/${mes}/${ano}.`;
+      statusEl.textContent = `Comparativo atualizado: ${nomeOrigExibicao} → ${nomeDestExibicao} (~${distKm} km rodoviários) em ${dataBR}.`;
 
       animarZoomMapasBrasil();
     }
@@ -1139,8 +1482,20 @@
     window.addEventListener("DOMContentLoaded", () => {
       const dataPadrao = new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0];
       document.getElementById("inputData").value = dataPadrao;
+
+      // Se o usuário já tiver uma rota favorita ou última busca salva, carrega ela automaticamente ao abrir
+      const favs = lerListaStorage(STORAGE_KEY_FAVS);
+      const hist = lerListaStorage(STORAGE_KEY_HIST);
+      const rotaInicial = favs[0] || hist[0];
+      if (rotaInicial) {
+        document.getElementById("inputOrigem").value = rotaInicial.orig;
+        document.getElementById("inputDestino").value = rotaInicial.dest;
+      }
+
+      renderizarBarraRotasSalvas();
       carregarMunicipiosIBGE();
-      executarBusca();
+      // Na abertura inicial da página, não duplica no histórico se for a carga padrão
+      executarBusca({ salvarNoHistorico: Boolean(rotaInicial) });
     });
   </script>
 </body>
