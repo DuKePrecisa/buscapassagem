@@ -69,6 +69,7 @@
       .search-box { grid-template-columns: 1fr; }
       .btn-swap { justify-self: center; }
     }
+    .field { position: relative; }
     .field label {
       display: block;
       font-size: 0.74rem;
@@ -77,17 +78,80 @@
       color: var(--muted);
       margin-bottom: 5px;
     }
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
     .field input {
       width: 100%;
       background: var(--bg);
       border: 1px solid #334155;
       color: var(--text);
-      padding: 11px 12px;
+      padding: 11px 32px 11px 12px;
       border-radius: 10px;
       font-size: 0.94rem;
       font-weight: 600;
     }
+    .field input[type="date"] {
+      padding-right: 12px;
+    }
     .field input:focus { outline: none; border-color: var(--primary); }
+    .btn-clear-input {
+      position: absolute;
+      right: 8px;
+      background: none;
+      border: none;
+      color: #64748b;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 5px;
+      line-height: 1;
+    }
+    .btn-clear-input:hover { color: #f8fafc; }
+
+    /* Lista suspensa de autopreenchimento instantâneo */
+    .autocomplete-list {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: #0f172a;
+      border: 1px solid #3b82f6;
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      z-index: 1000;
+      max-height: 240px;
+      overflow-y: auto;
+      display: none;
+    }
+    .autocomplete-list.open { display: block; }
+    .autocomplete-item {
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      cursor: pointer;
+      border-bottom: 1px solid #1e293b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .autocomplete-item:last-child { border-bottom: none; }
+    .autocomplete-item:hover,
+    .autocomplete-item.active {
+      background: #1e293b;
+      color: #ffffff;
+    }
+    .autocomplete-uf {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+
     .btn-swap {
       background: var(--surface-alt);
       border: 1px solid #475569;
@@ -363,13 +427,28 @@
       color: var(--muted);
       margin-bottom: 28px;
     }
+
     footer {
       text-align: center;
-      padding: 20px 0 32px;
+      padding: 22px 0 34px;
       border-top: 1px solid var(--border);
       color: var(--muted);
       font-size: 0.83rem;
     }
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+      margin-top: 10px;
+    }
+    .footer-links a {
+      color: #93c5fd;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: underline;
+    }
+    .footer-links a:hover { color: #ffffff; }
   </style>
 </head>
 <body>
@@ -393,14 +472,22 @@
     <form class="search-box" onsubmit="event.preventDefault(); executarBusca();">
       <div class="field">
         <label for="inputOrigem">Cidade de Origem</label>
-        <input id="inputOrigem" list="cidadesBrasil" value="São Luís - MA" placeholder="Ex: São Paulo - SP" required />
+        <div class="input-wrap">
+          <input id="inputOrigem" autocomplete="off" value="São Luís - MA" placeholder="Digite a cidade..." required />
+          <button type="button" class="btn-clear-input" onclick="limparCampoCidade('inputOrigem', 'acOrigem')" title="Limpar origem">×</button>
+        </div>
+        <div id="acOrigem" class="autocomplete-list" role="listbox"></div>
       </div>
 
       <button type="button" class="btn-swap" onclick="inverterCidades()" title="Inverter origem e destino">⇄</button>
 
       <div class="field">
         <label for="inputDestino">Cidade de Destino</label>
-        <input id="inputDestino" list="cidadesBrasil" value="Teresina - PI" placeholder="Ex: Mossoró - RN" required />
+        <div class="input-wrap">
+          <input id="inputDestino" autocomplete="off" value="Teresina - PI" placeholder="Digite a cidade..." required />
+          <button type="button" class="btn-clear-input" onclick="limparCampoCidade('inputDestino', 'acDestino')" title="Limpar destino">×</button>
+        </div>
+        <div id="acDestino" class="autocomplete-list" role="listbox"></div>
       </div>
 
       <div class="field">
@@ -414,15 +501,6 @@
         ☆ Favoritar
       </button>
     </form>
-
-    <datalist id="cidadesBrasil">
-      <option value="São Luís - MA"></option>
-      <option value="Teresina - PI"></option>
-      <option value="Mossoró - RN"></option>
-      <option value="Juazeiro do Norte - CE"></option>
-      <option value="Fortaleza - CE"></option>
-      <option value="São Paulo - SP"></option>
-    </datalist>
 
     <!-- Área dinâmica de Favoritos e Buscas Recentes salvos no navegador do usuário -->
     <div id="savedRoutesBar" class="saved-routes-bar"></div>
@@ -441,6 +519,11 @@
   <footer>
     <div class="container">
       <p>BuscaPassagem — Utilitário de comparação de rotas do portal DuKêPrecisa.</p>
+      <div class="footer-links">
+        <a href="termos.html">Termos de Uso</a>
+        <a href="privacidade.html">Política de Privacidade</a>
+        <a href="contato.html">Contato</a>
+      </div>
     </div>
   </footer>
 
@@ -459,12 +542,10 @@
       radar: "https://afiliados.flipmilhas.com/r/nub8mrz"
     };
 
-    // Chaves de armazenamento local (Favoritos e Histórico do usuário)
     const STORAGE_KEY_FAVS = "buscapassagem_favoritos_v1";
     const STORAGE_KEY_HIST = "buscapassagem_historico_v1";
     const MAX_HISTORICO = 6;
 
-    // Fallback local de referência média por UF (R$/L) caso o Worker não responda
     const GASOLINA_FALLBACK_UF = {
       AC: 7.38, AL: 6.29, AM: 6.89, AP: 6.19, BA: 6.35,
       CE: 6.39, DF: 6.19, ES: 6.22, GO: 6.25, MA: 6.15,
@@ -581,6 +662,132 @@
     let toastTimer = null;
 
     // =========================================================================
+    // AUTOPREENCHIMENTO INSTANTÂNEO DE CIDADES (IBGE + PRINCIPAIS CAPITAIS)
+    // =========================================================================
+    function obterBaseCidadesParaBusca() {
+      if (listaMunicipiosIBGE.length > 0) return listaMunicipiosIBGE;
+      return Object.values(PRINCIPAIS_CIDADES).map((c) => ({
+        id: c.id,
+        nome: c.nome,
+        uf: c.uf,
+        nomeNorm: normalizarTexto(c.nome),
+        ufNorm: normalizarTexto(c.uf),
+        label: `${c.nome} - ${c.uf}`
+      }));
+    }
+
+    function limparCampoCidade(inputId, listId) {
+      const inp = document.getElementById(inputId);
+      const list = document.getElementById(listId);
+      if (inp) {
+        inp.value = "";
+        inp.focus();
+      }
+      if (list) {
+        list.innerHTML = "";
+        list.classList.remove("open");
+      }
+    }
+
+    function configurarAutocomplete(inputId, listId) {
+      const input = document.getElementById(inputId);
+      const listEl = document.getElementById(listId);
+      if (!input || !listEl) return;
+
+      let activeIndex = -1;
+
+      function fecharLista() {
+        listEl.classList.remove("open");
+        listEl.innerHTML = "";
+        activeIndex = -1;
+      }
+
+      function renderizarSugestoes() {
+        const termo = normalizarTexto(input.value);
+        if (termo.length < 2) {
+          fecharLista();
+          return;
+        }
+
+        const base = obterBaseCidadesParaBusca();
+        const comecaCom = [];
+        const contem = [];
+
+        for (let i = 0; i < base.length; i++) {
+          const item = base[i];
+          if (item.nomeNorm.startsWith(termo) || normalizarTexto(item.label).startsWith(termo)) {
+            comecaCom.push(item);
+          } else if (item.nomeNorm.includes(termo)) {
+            contem.push(item);
+          }
+          if (comecaCom.length >= 8) break;
+        }
+
+        const resultados = comecaCom.concat(contem).slice(0, 8);
+        if (resultados.length === 0) {
+          fecharLista();
+          return;
+        }
+
+        activeIndex = -1;
+        listEl.innerHTML = resultados
+          .map(
+            (item, idx) => `
+            <div class="autocomplete-item" data-idx="${idx}" data-label="${item.label}">
+              <span>${item.nome}</span>
+              <span class="autocomplete-uf">${item.uf}</span>
+            </div>`
+          )
+          .join("");
+
+        listEl.classList.add("open");
+
+        listEl.querySelectorAll(".autocomplete-item").forEach((el) => {
+          el.addEventListener("mousedown", (e) => {
+            e.preventDefault();
+            input.value = el.getAttribute("data-label");
+            fecharLista();
+            atualizarBotaoFavoritoUI();
+          });
+        });
+      }
+
+      input.addEventListener("input", renderizarSugestoes);
+      input.addEventListener("focus", () => {
+        carregarMunicipiosIBGE();
+        if (input.value.trim().length >= 2) renderizarSugestoes();
+      });
+
+      input.addEventListener("keydown", (e) => {
+        const itens = listEl.querySelectorAll(".autocomplete-item");
+        if (!listEl.classList.contains("open") || itens.length === 0) return;
+
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          activeIndex = (activeIndex + 1) % itens.length;
+          itens.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          activeIndex = (activeIndex - 1 + itens.length) % itens.length;
+          itens.forEach((el, i) => el.classList.toggle("active", i === activeIndex));
+        } else if (e.key === "Enter" && activeIndex >= 0) {
+          e.preventDefault();
+          input.value = itens[activeIndex].getAttribute("data-label");
+          fecharLista();
+          atualizarBotaoFavoritoUI();
+        } else if (e.key === "Escape") {
+          fecharLista();
+        }
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!input.contains(e.target) && !listEl.contains(e.target)) {
+          fecharLista();
+        }
+      });
+    }
+
+    // =========================================================================
     // GERENCIAMENTO DE FAVORITOS E BUSCAS RECENTES (localStorage)
     // =========================================================================
     function lerListaStorage(chave) {
@@ -681,7 +888,6 @@
 
       const favs = lerListaStorage(STORAGE_KEY_FAVS);
       const favKeys = new Set(favs.map((f) => f.key));
-      // Mostra no histórico apenas as buscas que ainda não estão nos favoritos
       const hist = lerListaStorage(STORAGE_KEY_HIST).filter((h) => !favKeys.has(h.key));
 
       let html = "";
@@ -753,7 +959,6 @@
       toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
     }
 
-    // Copia o texto da busca para a área de transferência ao clicar no link afiliado
     function copiarTrechoAoClicar(textoParaCopiar) {
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(textoParaCopiar).catch(() => {});
@@ -1064,18 +1269,6 @@
               label: uf ? `${m.nome} - ${uf}` : m.nome
             };
           });
-
-          const datalist = document.getElementById("cidadesBrasil");
-          if (datalist && listaMunicipiosIBGE.length > 0) {
-            const frag = document.createDocumentFragment();
-            datalist.innerHTML = "";
-            for (const item of listaMunicipiosIBGE) {
-              const opt = document.createElement("option");
-              opt.value = item.label;
-              frag.appendChild(opt);
-            }
-            datalist.appendChild(frag);
-          }
           return listaMunicipiosIBGE;
         })
         .catch(() => []);
@@ -1172,7 +1365,6 @@
       const curtoDest = munDest ? munDest.nome : destinoRaw.split("-")[0].trim();
       const ufOrig = munOrig ? munOrig.uf.toUpperCase() : "";
 
-      // Normaliza os campos com o nome oficial (Ex: "São Luís - MA") e salva no histórico do usuário
       if (munOrig) document.getElementById("inputOrigem").value = nomeOrigExibicao;
       if (munDest) document.getElementById("inputDestino").value = nomeDestExibicao;
 
@@ -1483,7 +1675,9 @@
       const dataPadrao = new Date(Date.now() + 15 * 86400000).toISOString().split("T")[0];
       document.getElementById("inputData").value = dataPadrao;
 
-      // Se o usuário já tiver uma rota favorita ou última busca salva, carrega ela automaticamente ao abrir
+      configurarAutocomplete("inputOrigem", "acOrigem");
+      configurarAutocomplete("inputDestino", "acDestino");
+
       const favs = lerListaStorage(STORAGE_KEY_FAVS);
       const hist = lerListaStorage(STORAGE_KEY_HIST);
       const rotaInicial = favs[0] || hist[0];
@@ -1494,7 +1688,6 @@
 
       renderizarBarraRotasSalvas();
       carregarMunicipiosIBGE();
-      // Na abertura inicial da página, não duplica no histórico se for a carga padrão
       executarBusca({ salvarNoHistorico: Boolean(rotaInicial) });
     });
   </script>
