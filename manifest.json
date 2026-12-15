@@ -1,17 +1,24 @@
 {
-  "name": "BuscaPassagem — Comparador de Passagens de Ônibus",
+  "name": "BuscaPassagem — Comparador de Viagens",
   "short_name": "BuscaPassagem",
-  "description": "Compare preços e horários de passagens de ônibus nas principais plataformas rodoviárias do Brasil.",
-  "start_url": "/",
+  "description": "Compare passagens de ônibus, avião e custo de combustível de carro no Brasil.",
+  "start_url": "/?source=pwa",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#091b33",
-  "theme_color": "#091b33",
   "orientation": "portrait-primary",
+  "background_color": "#020617",
+  "theme_color": "#020617",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "192x192 512x512",
-      "type": "image/svg+xml",
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]
