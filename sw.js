@@ -1,10 +1,10 @@
-const CACHE_NAME = "buscapassagem-pwa-v1";
+const CACHE_NAME = "buscapassagem-pwa-v2";
 const ASSETS = [
   "/",
   "/index.html",
   "/manifest.json",
   "/icon-192.png",
-  "/icon-512.png"
+  "/icon-512.png",
   "/icon.svg"
 ];
 
