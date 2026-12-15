@@ -377,6 +377,7 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
+      border: none;
     }
     .btn-buy:hover { background: #2563eb; }
     .btn-buy.bus { background: #059669; }
@@ -392,40 +393,63 @@
       gap: 12px;
     }
 
-    /* Banner Vitrine de Ofertas FlipMilhas (Rodapé dos Resultados) */
-    .promo-showcase-banner {
+    /* Banner Oficial FlipMilhas + Janela "Espiar Site" (Opção 2) */
+    .flip-partner-banner {
       grid-column: 1 / -1;
-      background: linear-gradient(135deg, #0f172a 0%, #172554 55%, #064e3b 100%);
+      background: linear-gradient(135deg, #0b132b 0%, #172554 55%, #064e3b 100%);
       border: 1px solid rgba(56, 189, 248, 0.45);
       border-radius: 18px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+      overflow: hidden;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.6);
     }
-    .promo-banner-top {
+    .flip-banner-main {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      align-items: stretch;
+    }
+    @media (max-width: 820px) {
+      .flip-banner-main {
+        grid-template-columns: 1fr;
+      }
+    }
+    .flip-banner-visual {
+      background: radial-gradient(circle at 30% 30%, #1d4ed8 0%, #090d16 100%);
+      border-right: 1px solid rgba(148, 163, 184, 0.2);
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      justify-content: center;
+      min-height: 165px;
+      position: relative;
+      overflow: hidden;
     }
-    .promo-banner-title {
+    @media (max-width: 820px) {
+      .flip-banner-visual {
+        border-right: none;
+        border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+        min-height: 140px;
+      }
+    }
+    .flip-banner-visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .flip-banner-content {
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      justify-content: center;
+      gap: 12px;
     }
-    .promo-pill {
+    .flip-badge-oficial {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       width: fit-content;
-      background: rgba(245, 158, 11, 0.18);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fde68a;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
       font-size: 0.72rem;
       font-weight: 800;
       text-transform: uppercase;
@@ -433,111 +457,116 @@
       padding: 3px 10px;
       border-radius: 999px;
     }
-    .promo-banner-title h2 {
-      font-size: 1.2rem;
+    .flip-banner-content h2 {
+      font-size: 1.25rem;
       font-weight: 800;
       color: #ffffff;
+      line-height: 1.3;
     }
-    .promo-banner-title p {
-      font-size: 0.84rem;
+    .flip-banner-content p {
+      font-size: 0.87rem;
       color: #cbd5e1;
+      max-width: 680px;
     }
-    .promo-tabs {
+    .flip-banner-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-    }
-    .promo-tab-btn {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid #334155;
-      color: #cbd5e1;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .promo-tab-btn:hover {
-      border-color: #60a5fa;
-      color: #ffffff;
-    }
-    .promo-tab-btn.active {
-      background: #2563eb;
-      border-color: #60a5fa;
-      color: #ffffff;
-    }
-    .promo-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
-      gap: 12px;
-    }
-    .promo-deal-card {
-      background: rgba(2, 6, 23, 0.82);
-      border: 1px solid rgba(71, 85, 105, 0.7);
-      border-radius: 14px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
+      align-items: center;
       gap: 10px;
-      transition: transform 0.2s ease, border-color 0.2s ease;
-    }
-    .promo-deal-card:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
-    }
-    .promo-deal-tag {
-      font-size: 0.71rem;
-      font-weight: 800;
-      color: #38bdf8;
-      text-transform: uppercase;
-    }
-    .promo-deal-card strong {
-      display: block;
-      font-size: 0.96rem;
-      color: #f8fafc;
       margin-top: 2px;
     }
-    .promo-deal-card p {
-      font-size: 0.79rem;
-      color: #94a3b8;
-      margin-top: 4px;
-    }
-    .promo-deal-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid #1e293b;
-    }
-    .promo-deal-price {
-      font-size: 0.98rem;
-      font-weight: 800;
-      color: #34d399;
-    }
-    .promo-deal-price small {
-      display: block;
-      font-size: 0.68rem;
-      font-weight: 600;
-      color: #94a3b8;
-    }
-    .btn-promo-main {
+    .btn-flip-offer {
       background: linear-gradient(135deg, #f59e0b, #ea580c);
       color: #ffffff;
-      padding: 9px 16px;
+      padding: 10px 18px;
       border-radius: 10px;
-      font-size: 0.84rem;
+      font-size: 0.88rem;
       font-weight: 800;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      white-space: nowrap;
       box-shadow: 0 4px 14px rgba(234, 88, 12, 0.35);
+      transition: filter 0.2s ease;
     }
-    .btn-promo-main:hover {
+    .btn-flip-offer:hover {
       filter: brightness(1.08);
+    }
+    .btn-flip-spy {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    .btn-flip-spy:hover {
+      background: #1e293b;
+      color: #ffffff;
+    }
+
+    /* Painel Iframe "Espiar Ofertas no Site" */
+    .flip-spy-drawer {
+      display: none;
+      border-top: 1px solid #334155;
+      background: #020617;
+    }
+    .flip-spy-drawer.open {
+      display: block;
+    }
+    .flip-spy-toolbar {
+      background: #0f172a;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .flip-spy-url {
+      font-size: 0.78rem;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .flip-spy-frame-wrap {
+      position: relative;
+      width: 100%;
+      height: 520px;
+      background: #090d16;
+    }
+    .flip-spy-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      position: relative;
+      z-index: 2;
+    }
+    .flip-spy-fallback {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      gap: 12px;
+      color: #cbd5e1;
+    }
+    .flip-spy-fallback p {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      max-width: 440px;
     }
 
     .copy-toast {
@@ -674,14 +703,18 @@
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
 
-    // Links oficiais de afiliado FlipMilhas
+    // =========================================================================
+    // CENTRAL DE LINKS DE AFILIADO E BANNER FLIPMILHAS
+    // Basta alterar qualquer URL aqui e toda a página atualiza automaticamente
+    // =========================================================================
     const FLIPMILHAS_LINKS = {
       ofertas: "https://afiliados.flipmilhas.com/r/aokgdel",
       voos: "https://afiliados.flipmilhas.com/r/v91mw5l",
       onibus: "https://afiliados.flipmilhas.com/r/4hwbb6g",
       pacotes: "https://afiliados.flipmilhas.com/r/utdtsnh",
       hoteis: "https://afiliados.flipmilhas.com/r/70uxgu2",
-      radar: "https://afiliados.flipmilhas.com/r/nub8mrz"
+      radar: "https://afiliados.flipmilhas.com/r/nub8mrz",
+      bannerImg: "" // Opcional: cole aqui a URL/caminho de uma foto ou banner da FlipMilhas (ex: "img/banner-flipmilhas.jpg")
     };
 
     const STORAGE_KEY_FAVS = "buscapassagem_favoritos_v1";
@@ -835,18 +868,25 @@
       );
     }
 
-    // Filtro das abas do Banner Vitrine de Ofertas
-    function filtrarVitrineOfertas(categoria, btnEl) {
-      const banner = btnEl.closest(".promo-showcase-banner");
-      if (!banner) return;
+    // =========================================================================
+    // CONTROLE DA JANELA "ESPIAR SITE" (IFRAME DO LINK DE OFERTAS)
+    // =========================================================================
+    function alternarEspiarFlipMilhas(btnEl) {
+      const drawer = document.getElementById("flipSpyDrawer");
+      const frame = document.getElementById("flipSpyFrame");
+      if (!drawer || !frame) return;
 
-      banner.querySelectorAll(".promo-tab-btn").forEach((b) => b.classList.remove("active"));
-      btnEl.classList.add("active");
-
-      banner.querySelectorAll(".promo-deal-card").forEach((card) => {
-        const catCard = card.getAttribute("data-cat");
-        card.style.display = categoria === "todas" || catCard === categoria ? "flex" : "none";
-      });
+      const abrindo = !drawer.classList.contains("open");
+      if (abrindo) {
+        if (!frame.getAttribute("src")) {
+          frame.setAttribute("src", FLIPMILHAS_LINKS.ofertas);
+        }
+        drawer.classList.add("open");
+        btnEl.textContent = "✕ Fechar Prévia";
+      } else {
+        drawer.classList.remove("open");
+        btnEl.textContent = "👁️ Espiar Ofertas Aqui";
+      }
     }
 
     // =========================================================================
@@ -1786,99 +1826,76 @@
         </article>
       `;
 
-      // 5. Banner Vitrine de Ofertas (Opção 1 - Rodapé perto de Hospedagem e Pacotes)
-      const trechoAereoBanner =
-        iataO && iataD && iataO !== iataD ? `${iataO} → ${iataD}` : `${curtoOrig} → ${curtoDest}`;
-      const origemCopiaAerea = iataOSafe || origBusSafe;
+      // 5. Banner Oficial FlipMilhas + Opção "Espiar Ofertas Aqui" (Opção 2)
+      const visualFlipHtml = FLIPMILHAS_LINKS.bannerImg
+        ? `<img src="${FLIPMILHAS_LINKS.bannerImg}" alt="Banner Oficial FlipMilhas Ofertas" />`
+        : `
+          <svg viewBox="0 0 300 175" width="100%" height="100%" aria-label="FlipMilhas Parceiro Oficial">
+            <defs>
+              <linearGradient id="flipGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#38bdf8" />
+                <stop offset="100%" stop-color="#10b981" />
+              </linearGradient>
+            </defs>
+            <circle cx="255" cy="30" r="70" fill="rgba(56, 189, 248, 0.12)" />
+            <circle cx="45" cy="155" r="55" fill="rgba(16, 185, 129, 0.12)" />
+            <rect x="24" y="24" width="44" height="44" rx="12" fill="url(#flipGrad)" />
+            <path d="M36 48 L56 38 L50 56 L46 49 Z" fill="#020617" />
+            <text x="80" y="45" fill="#ffffff" font-size="22" font-weight="900" font-family="system-ui, sans-serif">FlipMilhas</text>
+            <text x="80" y="63" fill="#7dd3fc" font-size="11" font-weight="700" font-family="system-ui, sans-serif">PORTAL DE OFERTAS</text>
+            <rect x="24" y="86" width="252" height="1" fill="rgba(148, 163, 184, 0.25)" />
+            <text x="24" y="110" fill="#e2e8f0" font-size="12.5" font-weight="700" font-family="system-ui, sans-serif">✈️ Voos • 🚌 Ônibus • 🏨 Hotéis</text>
+            <text x="24" y="131" fill="#94a3b8" font-size="11" font-family="system-ui, sans-serif">Emissão segura com milhas ou cartão</text>
+            <rect x="24" y="143" width="138" height="20" rx="6" fill="rgba(245, 158, 11, 0.2)" stroke="#f59e0b" stroke-width="0.8" />
+            <text x="33" y="157" fill="#fde68a" font-size="10.5" font-weight="800" font-family="system-ui, sans-serif">PARCEIRO VERIFICADO</text>
+          </svg>
+        `;
 
       const bannerOfertasHtml = `
-        <section class="promo-showcase-banner" aria-label="Vitrine de Ofertas FlipMilhas">
-          <div class="promo-banner-top">
-            <div class="promo-banner-title">
-              <span class="promo-pill">🔥 Vitrine de Ofertas FlipMilhas • Atualizado Hoje</span>
-              <h2>Promoções Relâmpago para ${curtoDest} e Principais Rotas</h2>
-              <p>Veja os destaques disponíveis agora no portal parceiro — clique para abrir a página oficial de ofertas.</p>
+        <section class="flip-partner-banner" aria-label="Portal Oficial FlipMilhas">
+          <div class="flip-banner-main">
+            <div class="flip-banner-visual">
+              ${visualFlipHtml}
             </div>
-
-            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;">
-              <div class="promo-tabs" role="tablist">
-                <button type="button" class="promo-tab-btn active" onclick="filtrarVitrineOfertas('todas', this)">Todas</button>
-                <button type="button" class="promo-tab-btn" onclick="filtrarVitrineOfertas('aereo', this)">✈️ Aéreo</button>
-                <button type="button" class="promo-tab-btn" onclick="filtrarVitrineOfertas('onibus', this)">🚌 Ônibus</button>
-                <button type="button" class="promo-tab-btn" onclick="filtrarVitrineOfertas('pacotes', this)">🏨 Pacotes</button>
+            <div class="flip-banner-content">
+              <span class="flip-badge-oficial">✓ Parceiro Oficial • Promoções Reais</span>
+              <h2>Confira as Ofertas Disponíveis no Site da FlipMilhas</h2>
+              <p>Veja diretamente na plataforma oficial as tarifas promocionais de voos, passagens de ônibus, pacotes e hospedagens atualizadas em tempo real.</p>
+              <div class="flip-banner-actions">
+                <a href="${FLIPMILHAS_LINKS.ofertas}"
+                   onclick="copiarApenasCampo('${origBusSafe}', 'Origem')"
+                   target="_blank"
+                   rel="noopener sponsored"
+                   class="btn-flip-offer">Ver Ofertas na FlipMilhas →</a>
+                <button type="button"
+                        class="btn-flip-spy"
+                        onclick="alternarEspiarFlipMilhas(this)">👁️ Espiar Ofertas Aqui</button>
               </div>
-              <a href="${FLIPMILHAS_LINKS.ofertas}"
-                 onclick="copiarApenasCampo('${origBusSafe}', 'Origem')"
-                 target="_blank"
-                 rel="noopener sponsored"
-                 class="btn-promo-main">Ver Todas as Ofertas →</a>
             </div>
           </div>
 
-          <div class="promo-cards-grid">
-            <div class="promo-deal-card" data-cat="aereo">
-              <div>
-                <span class="promo-deal-tag">✈️ Oferta Aérea • Milhas ou R$</span>
-                <strong>Voos ${trechoAereoBanner}</strong>
-                <p>Tarifas promocionais GOL, LATAM e Azul com emissão rápida sem precisar ter milhas.</p>
-              </div>
-              <div class="promo-deal-footer">
-                <span class="promo-deal-price"><small>A partir de</small>${formatBRL(faixaVooLocalMin)}</span>
-                <a href="${FLIPMILHAS_LINKS.ofertas}"
-                   onclick="copiarApenasCampo('${origemCopiaAerea}', 'Origem')"
-                   target="_blank"
-                   rel="noopener sponsored"
-                   class="btn-buy">Conferir →</a>
-              </div>
-            </div>
-
-            <div class="promo-deal-card" data-cat="onibus">
-              <div>
-                <span class="promo-deal-tag">🚌 Rodoviário • Parcelamento 12x</span>
-                <strong>Ônibus ${curtoOrig} → ${curtoDest}</strong>
-                <p>Assentos Convencional, Executivo e Leito nas principais viações do país.</p>
-              </div>
-              <div class="promo-deal-footer">
-                <span class="promo-deal-price"><small>Est. a partir de</small>${formatBRL(faixaOnibusMin)}</span>
+          <div id="flipSpyDrawer" class="flip-spy-drawer">
+            <div class="flip-spy-toolbar">
+              <span class="flip-spy-url">🔒 Prévia do portal oficial <strong>FlipMilhas</strong></span>
+              <div style="display:flex;gap:8px;align-items:center;">
                 <a href="${FLIPMILHAS_LINKS.ofertas}"
                    onclick="copiarApenasCampo('${origBusSafe}', 'Origem')"
                    target="_blank"
                    rel="noopener sponsored"
-                   class="btn-buy bus">Conferir →</a>
+                   class="btn-buy">Abrir em Tela Cheia →</a>
               </div>
             </div>
-
-            <div class="promo-deal-card" data-cat="pacotes">
-              <div>
-                <span class="promo-deal-tag">🏨 Combo Economia • Voo + Hotel</span>
-                <strong>Pacote Promocional ${curtoDest}</strong>
-                <p>Desconto especial fechando passagem aérea + hospedagem para ${dataBR}.</p>
-              </div>
-              <div class="promo-deal-footer">
-                <span class="promo-deal-price"><small>Ofertas</small>Até 35% OFF</span>
-                <a href="${FLIPMILHAS_LINKS.ofertas}"
-                   onclick="copiarApenasCampo('${destBusSafe}', 'Destino')"
-                   target="_blank"
-                   rel="noopener sponsored"
-                   class="btn-buy"
-                   style="background:#0f766e;">Ver Combo →</a>
-              </div>
-            </div>
-
-            <div class="promo-deal-card" data-cat="aereo">
-              <div>
-                <span class="promo-deal-tag">⚡ Tarifas Relâmpago Brasil</span>
-                <strong>Feirão de Passagens Nacionais</strong>
-                <p>Trechos selecionados em todo o Brasil com queda de preço monitorada.</p>
-              </div>
-              <div class="promo-deal-footer">
-                <span class="promo-deal-price"><small>Portal Oficial</small>FlipMilhas</span>
+            <div class="flip-spy-frame-wrap">
+              <div class="flip-spy-fallback">
+                <strong>Se a prévia não carregar aqui dentro:</strong>
+                <p>Alguns navegadores bloqueiam a abertura de sites de passagens dentro de janelas incorporadas por segurança. Clique abaixo para ver as ofertas direto no site oficial.</p>
                 <a href="${FLIPMILHAS_LINKS.ofertas}"
                    onclick="copiarApenasCampo('${origBusSafe}', 'Origem')"
                    target="_blank"
                    rel="noopener sponsored"
-                   class="btn-buy radar">Abrir Vitrine →</a>
+                   class="btn-flip-offer">Abrir Site Oficial FlipMilhas →</a>
               </div>
+              <iframe id="flipSpyFrame" title="Prévia de Ofertas FlipMilhas" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
             </div>
           </div>
         </section>
