@@ -1978,6 +1978,42 @@
       carregarMunicipiosIBGE();
       executarBusca({ salvarNoHistorico: Boolean(rotaInicial) });
     });
+    // =========================================================================
+    // SUPORTE PWA (BOTÃO INSTALAR APP + SERVICE WORKER)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btnInstall = document.getElementById("btnInstallPwa");
+      if (btnInstall) btnInstall.style.display = "inline-flex";
+    });
+
+    async function instalarAppPWA() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const { outcome } = await deferredInstallPrompt.userChoice;
+      if (outcome === "accepted") {
+        const btnInstall = document.getElementById("btnInstallPwa");
+        if (btnInstall) btnInstall.style.display = "none";
+      }
+      deferredInstallPrompt = null;
+    }
+
+    window.addEventListener("appinstalled", () => {
+      const btnInstall = document.getElementById("btnInstallPwa");
+      if (btnInstall) btnInstall.style.display = "none";
+      deferredInstallPrompt = null;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/sw.js").catch((err) => {
+          console.warn("Falha ao registrar Service Worker:", err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
