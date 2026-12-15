@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <title>BuscaPassagem — Comparador de Ônibus, Avião e Carro | DuKêPrecisa</title>
   <meta name="description" content="Compare passagens de ônibus, tarifas aéreas e custo estimado de combustível de carro entre qualquer cidade do Brasil no BuscaPassagem do portal DuKêPrecisa." />
   <meta name="theme-color" content="#020617" />
@@ -633,6 +636,14 @@
         <a href="https://dukeprecisa.com.br">← Portal DuKêPrecisa</a>
         <a href="https://calculatudobox.dukeprecisa.com.br">🧮 CalculaTudoBox</a>
         <a href="https://buscafarma.dukeprecisa.com.br/">💊 BuscaFarma</a>
+        <nav class="nav-links" style="align-items:center;">
+        <button type="button"
+                id="btnInstallPwa"
+                onclick="instalarAppPWA()"
+                style="display:none;background:linear-gradient(135deg,#2563eb,#10b981);color:#fff;border:none;padding:5px 11px;border-radius:8px;font-size:0.78rem;font-weight:800;cursor:pointer;">
+          📲 Instalar App
+        </button>
+              </nav>
       </nav>
     </div>
   </header>
