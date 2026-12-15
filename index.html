@@ -111,7 +111,6 @@
     }
     .btn-clear-input:hover { color: #f8fafc; }
 
-    /* Lista suspensa de autopreenchimento instantâneo */
     .autocomplete-list {
       position: absolute;
       top: calc(100% + 4px);
@@ -201,7 +200,6 @@
       color: #fbbf24;
     }
 
-    /* Barra dinâmica de Favoritos e Buscas Recentes do usuário */
     .saved-routes-bar {
       display: flex;
       flex-direction: column;
@@ -305,7 +303,6 @@
       white-space: nowrap;
     }
 
-    /* Mini-mapa ampliado com contorno fiel do Brasil e Zoom interativo */
     .route-map-box {
       background: radial-gradient(circle at 50% 45%, #0c1936 0%, #020617 100%);
       border: 1px solid #1e293b;
@@ -407,7 +404,7 @@
       font-size: 0.84rem;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
       z-index: 9999;
-      max-width: 340px;
+      max-width: 320px;
       opacity: 0;
       transform: translateY(14px);
       pointer-events: none;
@@ -502,7 +499,6 @@
       </button>
     </form>
 
-    <!-- Área dinâmica de Favoritos e Buscas Recentes salvos no navegador do usuário -->
     <div id="savedRoutesBar" class="saved-routes-bar"></div>
 
     <div id="statusMsg" style="text-align:center;color:#7dd3fc;font-size:0.88rem;margin-bottom:14px;"></div>
@@ -510,7 +506,7 @@
     <section class="results-grid" id="resultsGrid"></section>
 
     <div class="info-note">
-      <strong>Transparência:</strong> As estimativas de preços e distâncias são calculadas em Reais (BRL) com base na malha municipal do IBGE e referências médias de mercado. Os botões de reserva direcionam para a parceira oficial <strong>FlipMilhas</strong> (voos, ônibus, pacotes, hotéis e alertas FlipRadar), onde a emissão é concluída com segurança. Ao clicar para cotar, o resumo do trecho pesquisado é copiado automaticamente para facilitar o preenchimento na busca. Suas rotas favoritas e pesquisas recentes ficam salvas apenas no seu próprio navegador.
+      <strong>Transparência:</strong> As estimativas de preços e distâncias são calculadas em Reais (BRL) com base na malha municipal do IBGE e referências médias de mercado. Os botões de reserva direcionam para a parceira oficial <strong>FlipMilhas</strong> (voos, ônibus, pacotes, hotéis e alertas FlipRadar), onde a emissão é concluída com segurança. Ao clicar para cotar, a <strong>Origem</strong> é copiada automaticamente para facilitar o preenchimento no site parceiro. Suas rotas favoritas e pesquisas recentes ficam salvas apenas no seu próprio navegador.
     </div>
   </main>
 
@@ -530,10 +526,7 @@
   <script>
     const WORKER_URL = "https://buscapassagem-api.apss1975.workers.dev";
 
-    // =========================================================================
-    // CONFIGURAÇÃO DOS LINKS DE AFILIADO FLIPMILHAS
-    // Substitua pelos 5 links curtos gerados no seu painel afiliados.flipmilhas.com
-    // =========================================================================
+    // Links oficiais de afiliado FlipMilhas
     const FLIPMILHAS_LINKS = {
       voos: "https://afiliados.flipmilhas.com/r/v91mw5l",
       onibus: "https://afiliados.flipmilhas.com/r/4hwbb6g",
@@ -660,6 +653,38 @@
     let promessaIBGE = null;
     const coordCacheIBGE = {};
     let toastTimer = null;
+
+    // =========================================================================
+    // CÓPIA RÁPIDA APENAS DA ORIGEM (OU DESTINO EM HOTEL/PACOTE)
+    // =========================================================================
+    function mostrarAvisoToast(mensagemHtml) {
+      const toast = document.getElementById("copyToast");
+      if (!toast) return;
+      toast.innerHTML = mensagemHtml;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 3500);
+    }
+
+    function copiarApenasCampo(texto, rotulo = "Origem") {
+      if (!texto) return;
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(texto).catch(() => {});
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = texto;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      mostrarAvisoToast(
+        `📋 <strong>${rotulo} copiada:</strong> ${texto}<br><span style="color:#94a3b8;font-size:0.76rem;">Use Ctrl+V (ou Colar) no campo de ${rotulo.toLowerCase()} da FlipMilhas.</span>`
+      );
+    }
 
     // =========================================================================
     // AUTOPREENCHIMENTO INSTANTÂNEO DE CIDADES (IBGE + PRINCIPAIS CAPITAIS)
@@ -948,34 +973,6 @@
       }
 
       container.innerHTML = html;
-    }
-
-    function mostrarAvisoToast(mensagemHtml) {
-      const toast = document.getElementById("copyToast");
-      if (!toast) return;
-      toast.innerHTML = mensagemHtml;
-      toast.classList.add("show");
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
-    }
-
-    function copiarTrechoAoClicar(textoParaCopiar) {
-      if (navigator.clipboard && window.isSecureContext) {
-        navigator.clipboard.writeText(textoParaCopiar).catch(() => {});
-      } else {
-        const ta = document.createElement("textarea");
-        ta.value = textoParaCopiar;
-        ta.style.position = "fixed";
-        ta.style.opacity = "0";
-        document.body.appendChild(ta);
-        ta.select();
-        try { document.execCommand("copy"); } catch (e) {}
-        document.body.removeChild(ta);
-      }
-
-      mostrarAvisoToast(
-        `📋 <strong>Trecho copiado:</strong> ${textoParaCopiar}<br><span style="color:#94a3b8;font-size:0.76rem;">Use Ctrl+V (ou Colar) na página da FlipMilhas.</span>`
-      );
     }
 
     function normalizarTexto(txt) {
@@ -1419,12 +1416,12 @@
 
       const [ano, mes, dia] = data.split("-");
       const dataBR = `${dia}/${mes}/${ano}`;
-      const resumoBus = `${nomeOrigExibicao} → ${nomeDestExibicao} (${dataBR})`.replace(/'/g, "\\'");
-      const resumoVooLocal = `${iataO} → ${iataD} (${dataBR})`.replace(/'/g, "\\'");
-      const resumoVooHub = `${iataO} → ${hubDestIata} (${dataBR})`.replace(/'/g, "\\'");
-      const resumoHotel = `${nomeDestExibicao} (${dataBR})`.replace(/'/g, "\\'");
 
-      // 1. Card de Ônibus (100% FlipMilhas Ônibus + Pacotes)
+      const origBusSafe = curtoOrig.replace(/'/g, "\\'");
+      const destBusSafe = curtoDest.replace(/'/g, "\\'");
+      const iataOSafe = iataO.replace(/'/g, "\\'");
+
+      // 1. Card de Ônibus (copia apenas a cidade de origem)
       const faixaOnibusMin = Math.round(distKm * 0.27);
       const faixaOnibusMax = Math.round(distKm * 0.43);
 
@@ -1436,7 +1433,7 @@
           </div>
           <div class="offer-price">
             <a href="${FLIPMILHAS_LINKS.onibus}"
-               onclick="copiarTrechoAoClicar('${resumoBus}')"
+               onclick="copiarApenasCampo('${origBusSafe}', 'Origem')"
                target="_blank"
                rel="noopener sponsored"
                class="btn-buy bus">Ver Horários →</a>
@@ -1449,7 +1446,7 @@
           </div>
           <div class="offer-price">
             <a href="${FLIPMILHAS_LINKS.pacotes}"
-               onclick="copiarTrechoAoClicar('${resumoHotel}')"
+               onclick="copiarApenasCampo('${destBusSafe}', 'Destino')"
                target="_blank"
                rel="noopener sponsored"
                class="btn-buy bus"
@@ -1458,7 +1455,7 @@
         </div>
       `;
 
-      // 2. Card de Avião (100% FlipMilhas Voos + FlipRadar)
+      // 2. Card de Avião (copia apenas a sigla IATA de origem)
       const voosOfertas = (apiData && apiData.voos && apiData.voos.ofertas) || [];
       const pAeroO = aeroOrig ? projetarBrasil400(aeroOrig.lat, aeroOrig.lon) : pOrig;
       const pAeroD = aeroDestLocal ? projetarBrasil400(aeroDestLocal.lat, aeroDestLocal.lon) : pDest;
@@ -1513,7 +1510,7 @@
             </div>
             <div class="offer-price">
               <a href="${FLIPMILHAS_LINKS.voos}"
-                 onclick="copiarTrechoAoClicar('${resumoVooLocal}')"
+                 onclick="copiarApenasCampo('${iataOSafe}', 'Origem')"
                  target="_blank"
                  rel="noopener sponsored"
                  class="btn-buy">Cotar em R$ →</a>
@@ -1529,7 +1526,7 @@
               </div>
               <div class="offer-price">
                 <a href="${FLIPMILHAS_LINKS.voos}"
-                   onclick="copiarTrechoAoClicar('${resumoVooHub}')"
+                   onclick="copiarApenasCampo('${iataOSafe}', 'Origem')"
                    target="_blank"
                    rel="noopener sponsored"
                    class="btn-buy">Cotar Hub →</a>
@@ -1545,7 +1542,7 @@
             </div>
             <div class="offer-price">
               <a href="${FLIPMILHAS_LINKS.radar}"
-                 onclick="copiarTrechoAoClicar('${resumoVooLocal}')"
+                 onclick="copiarApenasCampo('${iataOSafe}', 'Origem')"
                  target="_blank"
                  rel="noopener sponsored"
                  class="btn-buy radar">Criar Alerta →</a>
@@ -1553,7 +1550,7 @@
           </div>`;
       }
 
-      // 3. Card de Carro (Preço médio por UF automático via Worker + Fallback local)
+      // 3. Card de Carro
       const precoGasolinaAtual =
         apiData && apiData.combustivel && typeof apiData.combustivel.gasolina_brl === "number"
           ? apiData.combustivel.gasolina_brl
@@ -1603,7 +1600,7 @@
               </div>
               <div class="offer-price">
                 <a href="${FLIPMILHAS_LINKS.hoteis}"
-                   onclick="copiarTrechoAoClicar('${resumoHotel}')"
+                   onclick="copiarApenasCampo('${destBusSafe}', 'Destino')"
                    target="_blank"
                    rel="noopener sponsored"
                    class="btn-buy">Ver Hotéis →</a>
@@ -1616,7 +1613,7 @@
               </div>
               <div class="offer-price">
                 <a href="${FLIPMILHAS_LINKS.pacotes}"
-                   onclick="copiarTrechoAoClicar('${resumoHotel}')"
+                   onclick="copiarApenasCampo('${destBusSafe}', 'Destino')"
                    target="_blank"
                    rel="noopener sponsored"
                    class="btn-buy bus">Ver Pacotes →</a>
