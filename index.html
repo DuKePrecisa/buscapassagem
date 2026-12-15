@@ -1711,7 +1711,7 @@
       } else {
         const precoRefWorker = voosOfertas.length > 0 ? formatBRL(voosOfertas[0].preco_brl) : null;
         const textoFaixaLocal = precoRefWorker
-          ? `Referência a partir de ${precoRefWorker} • Emissão com milhas ou cartão`
+          ? `Referência a partir de ${precoRefWorker} • Ofertas oficiais de passagens e viagens.`
           : `Aeroporto mais próximo • Est. ${formatBRL(faixaVooLocalMin)} a ${formatBRL(faixaVooLocalMax)}`;
 
         aviaoHtml = `
@@ -1725,7 +1725,7 @@
                  onclick="copiarApenasCampo('${iataOSafe}', 'Origem')"
                  target="_blank"
                  rel="noopener sponsored"
-                 class="btn-buy">Cotar em R$ →</a>
+                 class="btn-buy">Veja os valores →</a>
             </div>
           </div>`;
 
