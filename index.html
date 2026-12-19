@@ -64,7 +64,7 @@
       padding: 18px;
       margin: 18px 0 16px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr 165px auto auto;
+      grid-template-columns: 1fr auto 1fr 165px auto auto auto;
       gap: 10px;
       align-items: end;
     }
@@ -682,6 +682,13 @@
 
       <button type="button" id="btnFavToggle" class="btn-fav-toggle" onclick="alternarFavoritoAtual()" title="Salvar ou remover esta rota dos favoritos">
         ☆ Favoritar
+      </button>
+            <button type="button"
+              onclick="compartilharPagina()"
+              class="btn-fav-toggle"
+              style="border-color: #10b981; color: #6ee7b7;"
+              title="Compartilhar esta comparação">
+        📲 Compartilhar
       </button>
     </form>
 
@@ -2028,6 +2035,33 @@
         });
       });
     }
-  </script>
+        async function compartilharPagina() {
+      const titulo = document.title || "BuscaPassagem — DuKêPrecisa";
+      const orig = document.getElementById("inputOrigem")?.value.trim() || "";
+      const dest = document.getElementById("inputDestino")?.value.trim() || "";
+      const texto = orig && dest
+        ? `Comparei a viagem de ${orig} para ${dest} (ônibus, avião e gasolina) no BuscaPassagem:`
+        : "Compare passagens de ônibus, avião e custo de carro no BuscaPassagem:";
+      const url = window.location.href;
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: titulo, text: texto, url: url });
+        } catch (err) {}
+        return;
+      }
+
+      try {
+        await navigator.clipboard.writeText(`${texto} ${url}`);
+        if (typeof mostrarAvisoToast === "function") {
+          mostrarAvisoToast("🔗 <strong>Link copiado!</strong> Agora é só colar no WhatsApp ou onde quiser.");
+        } else {
+          alert("Link copiado! Agora é só colar no WhatsApp ou onde quiser.");
+        }
+      } catch (e) {
+        prompt("Copie o link abaixo para compartilhar:", url);
+      }
+    }
+</script>
 </body>
 </html>
