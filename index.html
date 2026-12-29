@@ -686,7 +686,7 @@
         <input id="inputData" type="date" required />
       </div>
 
-            <button type="submit" class="btn-search">🔍 Comparar</button>
+    <button type="submit" class="btn-search">🔍 Comparar</button>
     </form>
 
     <div class="route-actions-bar">
@@ -1587,6 +1587,39 @@
       executarBusca();
     }
 
+    let carCalcState = { distKm: 420, precoGas: 6.18, ufOrig: "", kml: 12.5, idaVolta: false };
+
+    function atualizarCardCarro(novaKml, alternarIdaVolta = false) {
+      if (novaKml !== null) {
+        const val = parseFloat(novaKml);
+        if (!isNaN(val) && val >= 2 && val <= 60) {
+          carCalcState.kml = val;
+        }
+      }
+      if (alternarIdaVolta) {
+        carCalcState.idaVolta = !carCalcState.idaVolta;
+      }
+
+      const mult = carCalcState.idaVolta ? 2 : 1;
+      const distTotal = carCalcState.distKm * mult;
+      const litros = (distTotal / carCalcState.kml).toFixed(1);
+      const custo = Math.round((distTotal / carCalcState.kml) * carCalcState.precoGas);
+
+      const elLitros = document.getElementById("carLitrosLabel");
+      const elValor = document.getElementById("carCustoValor");
+      const elTipo = document.getElementById("carTipoViagem");
+      const elBtn = document.getElementById("carBtnIdaVolta");
+      const elLink = document.getElementById("carSimularLink");
+
+      if (elLitros) elLitros.textContent = `~${litros} L de gasolina (${carCalcState.kml.toString().replace(".", ",")} km/L • R$ ${carCalcState.precoGas.toFixed(2).replace(".", ",")}/L${carCalcState.ufOrig ? ` em ${carCalcState.ufOrig}` : ""})`;
+      if (elValor) elValor.textContent = formatBRL(custo);
+      if (elTipo) elTipo.textContent = carCalcState.idaVolta ? "Combustível Estimado (Ida e Volta)" : "Combustível Estimado (Ida)";
+      if (elBtn) elBtn.textContent = carCalcState.idaVolta ? "⇄ Ida e Volta" : "→ Só Ida";
+      if (elLink) {
+        elLink.href = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distTotal}&litros=${litros}&gas=${carCalcState.precoGas.toFixed(2)}`;
+      }
+    }
+
     async function executarBusca(opcoes = { salvarNoHistorico: true }) {
       const origemRaw = document.getElementById("inputOrigem").value.trim();
       const destinoRaw = document.getElementById("inputDestino").value.trim();
@@ -1801,13 +1834,19 @@
           ? apiData.combustivel.gasolina_brl
           : GASOLINA_FALLBACK_UF[ufOrig] || 6.18;
 
-      const kmlPadrao = 12.5;
-      const litrosGasolina = (distKm / kmlPadrao).toFixed(1);
-      const custoGasolina = Math.round((distKm / kmlPadrao) * precoGasolinaAtual);
+      carCalcState.distKm = distKm;
+      carCalcState.precoGas = precoGasolinaAtual;
+      carCalcState.ufOrig = ufOrig;
+
+      const multCar = carCalcState.idaVolta ? 2 : 1;
+      const distCarTotal = distKm * multCar;
+      const kmlAtual = carCalcState.kml;
+      const litrosGasolina = (distCarTotal / kmlAtual).toFixed(1);
+      const custoGasolina = Math.round((distCarTotal / kmlAtual) * precoGasolinaAtual);
       const precoGasFormatado = precoGasolinaAtual.toFixed(2).replace(".", ",");
       const tempoHorasCarro = (distKm / 76).toFixed(1).replace(".", ",");
       const tempoHorasOnibus = (distKm / 58).toFixed(1).replace(".", ",");
-      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distKm}&litros=${litrosGasolina}&gas=${precoGasolinaAtual.toFixed(2)}`;
+      const calcUrl = `https://calculatudobox.dukeprecisa.com.br/conversor-unidades.html?tab=automotivo&distancia=${distCarTotal}&litros=${litrosGasolina}&gas=${precoGasolinaAtual.toFixed(2)}`;
 
       let badgeAviaoTempo = "Aéreo";
       if (iataO && iataD) {
@@ -2017,9 +2056,21 @@
       configurarAutocomplete("inputOrigem", "acOrigem");
       configurarAutocomplete("inputDestino", "acDestino");
 
+      const paramsUrl = new URLSearchParams(window.location.search);
+      const origUrl = paramsUrl.get("origem");
+      const destUrl = paramsUrl.get("destino");
+      const dataUrl = paramsUrl.get("data");
+
+      if (dataUrl) {
+        document.getElementById("inputData").value = dataUrl;
+      }
+
       const favs = lerListaStorage(STORAGE_KEY_FAVS);
       const hist = lerListaStorage(STORAGE_KEY_HIST);
-      const rotaInicial = favs[0] || hist[0];
+      const rotaInicial = (origUrl && destUrl)
+        ? { orig: origUrl, dest: destUrl }
+        : (favs[0] || hist[0]);
+
       if (rotaInicial) {
         document.getElementById("inputOrigem").value = rotaInicial.orig;
         document.getElementById("inputDestino").value = rotaInicial.dest;
