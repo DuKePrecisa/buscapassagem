@@ -686,19 +686,21 @@
         <input id="inputData" type="date" required />
       </div>
 
-      <button type="submit" class="btn-search">🔍 Comparar</button>
+            <button type="submit" class="btn-search">🔍 Comparar</button>
+    </form>
 
+    <div class="route-actions-bar">
       <button type="button" id="btnFavToggle" class="btn-fav-toggle" onclick="alternarFavoritoAtual()" title="Salvar ou remover esta rota dos favoritos">
         ☆ Favoritar
       </button>
-            <button type="button"
+      <button type="button"
               onclick="compartilharPagina()"
               class="btn-fav-toggle"
               style="border-color: #10b981; color: #6ee7b7;"
               title="Compartilhar esta comparação">
         📲 Compartilhe sua busca
       </button>
-    </form>
+    </div>
 
     <div id="savedRoutesBar" class="saved-routes-bar"></div>
 
